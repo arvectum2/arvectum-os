@@ -19,6 +19,10 @@ jobs:
   test:
     name: Full reference test suite
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.15.3"]
     timeout-minutes: 10
 
     defaults:
@@ -32,7 +36,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Reject tracked Python generated artifacts
         working-directory: .
