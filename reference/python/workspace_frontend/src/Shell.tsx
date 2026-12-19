@@ -3,6 +3,7 @@ import { CompanyGeneratedOutputs } from "./CompanyGeneratedOutputs";
 import { CompanyMaterials } from "./CompanyMaterials";
 import { CompanyProjects } from "./CompanyProjects";
 import { InformationHub } from "./InformationHub";
+import { ProcurementReference } from "./ProcurementReference";
 import { FocusedRoadmapInbox } from "./RoadmapInbox";
 import { ManualContext } from "./ManualContext";
 import { CRM } from "./CRM";
@@ -26,6 +27,7 @@ import type { WorkspaceContext } from "./types";
 function groupForPath(path: string): string {
   if (["/","/today","/mission-control","/control-details"].includes(path)) return "today";
   if (["/projects","/manual-context"].includes(path)) return "projects";
+  if (path==="/procurement") return "procurement";
   if (path==="/crm") return "clients";
   if (path==="/finance") return "finance";
   if (["/library","/company-materials","/company-generated-outputs","/information","/search","/records","/documents","/knowledge"].includes(path)||path.startsWith("/objects/")) return "information";
@@ -49,7 +51,7 @@ export function Shell({ context, onLogout }: { context: WorkspaceContext; onLogo
   const link=(id:string,href:string,ru:string,en:string,secondary=false)=><a className={secondary?"exec-secondary-link":undefined} href={href} onClick={event=>{event.preventDefault();navigateTo(href);}} aria-current={activeId===id?"page":undefined}>{text(ru,en)}</a>;
   const primaryNavigation=[
     ...(has("today")?[["today","/","Обзор","Overview"]]:[]),
-    ...(has("work")?[["work","/work","Работа","Work"],["projects","/projects","Проекты","Projects"],["clients","/crm","Клиенты","Clients"],["finance","/finance","Финансы","Finances"]]:[]),
+    ...(has("work")?[["work","/work","Работа","Work"],["projects","/projects","Проекты","Projects"],["procurement","/procurement","Закупки","Procurement"],["clients","/crm","Клиенты","Clients"],["finance","/finance","Финансы","Finances"]]:[]),
     ...(has("information")||has("work")?[["information",has("work")?"/library":"/information","Документы","Documents"]]:[]),
   ].map(([id,href,ru,en])=><li key={id}>{link(id,href,ru,en)}</li>);
   const libraryRoute=["/library","/company-materials","/company-generated-outputs","/information","/search","/documents","/records","/knowledge"].includes(currentPath);
@@ -61,10 +63,19 @@ export function Shell({ context, onLogout }: { context: WorkspaceContext; onLogo
   if (objectId) content = <ObjectDetail objectId={objectId} />;
   else if (currentPath === "/products" || productId) content = <Products productId={productId} />;
   else if (currentPath === "/control-details") content = <MissionControl csrfToken={context.session.csrf_token} />;
+  else if (currentPath === "/procurement") content = <section className="company-page" aria-labelledby="procurement-page-title">
+    <header className="company-page-head"><div><p className="eyebrow">Tender Agent</p>
+      <h1 id="procurement-page-title">{text("Закупки","Procurement")}</h1>
+      <p>{text("Решения, подача и результаты по закупкам компании. Только чтение.", "Company procurement decisions, submissions and outcomes. Read only.")}</p>
+    </div></header>
+    {has("work") && context.session.csrf_token
+      ? <ProcurementReference key={JSON.stringify([context.release.id,context.organization.label,context.actor.label,context.session.csrf_token])} csrfToken={context.session.csrf_token}/>
+      : <p role="alert">{text("Для этого сеанса раздел недоступен. Сведения о закупках не запрашивались.", "This section is unavailable in this session. No procurement records were requested.")}</p>}
+  </section>;
   else if (currentPath === "/crm") content = <CRM csrfToken={context.session.csrf_token} />;
   else if (currentPath === "/manual-context") content = <ManualContext csrfToken={context.session.csrf_token} />;
   else if (currentPath === "/information-hub" && window.location.search === "?view=changes") content = <FocusedRoadmapInbox key={"focused-inbox-"+context.session.csrf_token} csrfToken={context.session.csrf_token} />;
-  else if (currentPath === "/information-hub") content = <InformationHub csrfToken={context.session.csrf_token} />;
+  else if (currentPath === "/information-hub") content = <InformationHub csrfToken={context.session.csrf_token} showProcurementLink={has("work")} />;
   else if (currentPath === "/projects") content = <CompanyProjects />;
   else if (currentPath === "/library" || currentPath === "/company-materials") content = <CompanyMaterials csrfToken={context.session.csrf_token} />;
   else if (currentPath === "/company-generated-outputs") content = <CompanyGeneratedOutputs csrfToken={context.session.csrf_token} />;

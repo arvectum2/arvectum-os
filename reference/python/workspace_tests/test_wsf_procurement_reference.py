@@ -88,3 +88,39 @@ class ProcurementReferenceTests(unittest.TestCase):
             if operation=="future":r["items"][0]["updated_at"]=(self.now+timedelta(days=1)).isoformat()
             with self.assertRaises(ManualContextError):validate_source(_json(r),self.policy,self.now,self.now)
         self.assertEqual(len(validate_source(_json(self.result),self.policy,self.now,self.now)["items"]),1)
+
+    def test_accepts_the_four_producer_agent_screening_values(self):
+        for value in ("GO", "NO_GO", "NEEDS_REVIEW", "UNKNOWN"):
+            with self.subTest(value=value):
+                r = json.loads(_json(self.result))
+                r["items"][0]["recommendation"]["value"] = value
+                d = validate_source(_json(r), self.policy, self.now, self.now)
+                self.assertEqual(d["items"][0]["recommendation"]["value"], value)
+                self.assertIsNone(d["items"][0]["recorded_decision"])
+
+    def test_rejects_recorded_only_values_in_agent_screening(self):
+        for value in ("DEFER", "GO_WITH_CONDITIONS"):
+            with self.subTest(value=value):
+                r = json.loads(_json(self.result))
+                r["items"][0]["recommendation"]["value"] = value
+                with self.assertRaises(ManualContextError) as failure:
+                    validate_source(_json(r), self.policy, self.now, self.now)
+                self.assertEqual(str(failure.exception.__cause__), "recommendation mismatch")
+
+    def test_preserves_recorded_only_values_with_separate_recommendation(self):
+        for value in ("DEFER", "GO_WITH_CONDITIONS"):
+            with self.subTest(value=value):
+                r = json.loads(_json(self.result))
+                r["items"][0]["recorded_decision"] = {
+                    "ref": "DEC-fixture",
+                    "code": "PORTFOLIO_BID_DECISION",
+                    "value": value,
+                    "actor_type": "HUMAN",
+                    "actor_reference_present": True,
+                    "at": self.now.isoformat(),
+                    "owner_approval_verified": False,
+                }
+                d = validate_source(_json(r), self.policy, self.now, self.now)
+                self.assertEqual(d["items"][0]["recorded_decision"]["value"], value)
+                self.assertFalse(d["items"][0]["recorded_decision"]["owner_approval_verified"])
+                self.assertEqual(d["items"][0]["recommendation"]["value"], "GO")

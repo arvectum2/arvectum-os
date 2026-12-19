@@ -35,7 +35,7 @@ describe("P9.11 owner-first Workspace", () => {
     expect(screen.getByRole("img", { name: "Arvectum" })).toBeTruthy();
     expect(screen.queryByText("AV")).toBeNull();
     const nav=screen.getByRole("navigation",{name:"Навигация Arvectum OS"});
-    expect([...nav.querySelectorAll("a")].map(a=>a.textContent)).toEqual(["Обзор","Работа","Проекты","Клиенты","Финансы","Документы"]);
+    expect([...nav.querySelectorAll("a")].map(a=>a.textContent)).toEqual(["Обзор","Работа","Проекты","Закупки","Клиенты","Финансы","Документы"]);
     expect(screen.getByRole("heading",{name:"Обзор компании"})).toBeTruthy();
     expect(screen.getByRole("button",{name:"Обновить сводку"})).toBeTruthy();
     expect(screen.queryByRole("link",{name:"Спросить Arvectum"})).toBeNull();
