@@ -28,6 +28,16 @@ class ReferenceRouteTests(unittest.TestCase):
         r=c.post("/api/app/v1/session/bootstrap",headers=self.headers)
         self.assertEqual(r.status_code,200)
         return {**self.headers,"X-Arvectum-CSRF":r.json()["session"]["csrf_token"]}
+    def test_native_deep_link_loads_only_the_spa_without_opening_the_source(self):
+        c = self.client(False)
+        deep = c.get("/procurement")
+        self.assertEqual(deep.status_code, 200)
+        self.assertTrue(deep.headers["content-type"].startswith("text/html"))
+        self.assertEqual(deep.content, c.get("/").content)
+        self.assertNotIn("arvectum.workspace.internal-procurement-reference/1", deep.text)
+        self.assertEqual(c.post(PATH, headers=self.headers).status_code, 401)
+        self.assertEqual(self.calls, 0)
+
     def test_denied_by_default(self):
         c=self.client(False);self.assertEqual(c.post(PATH,headers=self.headers).status_code,401)
         h=self.boot(c);self.assertEqual(c.post(PATH,headers=h).status_code,503)

@@ -5,7 +5,6 @@ import { useWorkspaceLanguage } from "./i18n";
 import "./CompanyWorkspace.css";
 import "./InformationHub.css";
 import { RoadmapInbox } from "./RoadmapInbox";
-import { ProcurementReference } from "./ProcurementReference";
 
 type State =
   | { kind: "loading" }
@@ -25,7 +24,7 @@ function exactSource(project: CompanyProjectCard) {
   return source;
 }
 
-export function InformationHub({csrfToken=""}:{csrfToken?:string}={}) {
+export function InformationHub({csrfToken="",showProcurementLink=false}:{csrfToken?:string;showProcurementLink?:boolean}={}) {
   const { language, text } = useWorkspaceLanguage();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [filter, setFilter] = useState<"all" | "attention">("all");
@@ -64,13 +63,13 @@ export function InformationHub({csrfToken=""}:{csrfToken?:string}={}) {
       <div>
 
         <h1 id="hub-title">{text("Входящая информация", "Information Hub")}</h1>
-        <p>{text("Изменения проектов и закупки. Состояние источников — в деталях.", "Project changes and procurement. Source status in details.")}</p>
+        <p>{text("Изменения по проектам. Состояние источников можно проверить ниже.", "Project changes. Check source status below.")}</p>
       </div>
       <button type="button" disabled={state.kind === "loading" || (state.kind === "ready" && state.refreshing)}
         onClick={() => refresh(true)}>{state.kind === "ready" && state.refreshing ? text("Обновляем…", "Refreshing…") : text("Обновить источники", "Refresh sources")}</button>
     </header>
     <RoadmapInbox csrfToken={csrfToken}/>
-    <ProcurementReference csrfToken={csrfToken}/>
+    {showProcurementLink && <p><a className="quiet-link" href="/procurement">{text("Перейти в раздел закупок", "Open procurement section")}</a></p>}
     {state.kind === "loading" && <p role="status">{text("Получаем разрешённые источники…", "Reading authorized sources…")}</p>}
     {state.kind === "error" && <p role="alert">{text("Сводка недоступна. Предыдущие сведения скрыты. Повторите запрос.", "Snapshot unavailable. Previous content hidden. Retry the request.")}</p>}
     {state.kind === "ready" && <details className="exec-secondary"><summary>{text("Состояние источников и последние сводки","Source status and latest snapshots")}</summary>

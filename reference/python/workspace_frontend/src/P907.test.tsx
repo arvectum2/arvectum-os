@@ -101,6 +101,7 @@ describe("P9.07 J5 product composition", () => {
     fireEvent.click(screen.getByRole("link", { name: "Open Tender Operator" }));
     expect(await screen.findByRole("heading", { name: "Tender Operator" })).toBeTruthy();
     expect(screen.getByText("Verified Tender Operator context")).toBeTruthy();
+    expect(screen.getByRole("link",{name:"Open procurement section"}).getAttribute("href")).toBe("/procurement");
     expect(screen.queryByText("governed-item:abc")).toBeNull();
     fireEvent.click(screen.getByText("Technical details"));
     expect(screen.getByText(/P6\.02 · Provisional 0\.1\.0/)).toBeTruthy();
