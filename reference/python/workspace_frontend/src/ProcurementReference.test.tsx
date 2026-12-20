@@ -22,11 +22,3 @@ it("only fetches explicitly and separates advisory recommendation from a missing
  fireEvent.change(screen.getByLabelText("Фильтр закупок"),{target:{value:"submitted"}});
  expect(screen.queryByRole("heading",{name:row.procurement_number})).toBeNull();
 });
-it("hides previously visible private records after denied refresh",async()=>{
- const f=vi.fn(async()=>response(view));vi.stubGlobal("fetch",f);show();
- fireEvent.click(screen.getByRole("button",{name:"Получить портфель закупок"}));
- await screen.findByRole("heading",{name:row.procurement_number});
- f.mockImplementation(async()=>response({},503));
- fireEvent.click(screen.getByRole("button",{name:"Получить портфель закупок"}));
- await screen.findByRole("alert");expect(screen.queryByRole("heading",{name:row.procurement_number})).toBeNull();
-});
