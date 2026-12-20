@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Shell } from "./Shell";
 import type { MyWorkProjection, WorkspaceContext } from "./types";
@@ -100,4 +100,66 @@ it("focused changes entry reads only the saved inbox, never portfolio or procure
  fireEvent.click(screen.getByRole("button",{name:"Refresh inbox"}));
  await screen.findByText("No saved changes pending review.");
  expect(f).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  { failure: "forbidden read", status: 403 },
+  { failure: "non-admitted source", status: 503 },
+  { failure: "inadmissible projection", status: 200 },
+])("hides the previous procurement observation in Inbox after $failure", async ({ status }) => {
+  window.history.replaceState({}, "", "/information-hub");
+  const deal = "DL-FICTION-SHELL-ONE";
+  const observed = "2026-11-17T12:00:00Z";
+  const procurement = {
+    schema: "arvectum.workspace.internal-procurement-reference/1",
+    source_release: "a".repeat(40),
+    project_id: "PRJ-" + "b".repeat(32),
+    observed_at: observed,
+    coverage: "admitted-identity-set-only",
+    canonical_authority: false,
+    items: [{
+      deal_id: deal, procurement_number: null, workflow_status: "POST_SUBMISSION",
+      updated_at: observed, current_legal_status: "unknown",
+      recorded_decision: null, recommendation: null, submission: null, outcome: null,
+    }],
+  };
+  const companyUrl = "/api/app/v1/company/portfolio";
+  const procurementUrl = "/api/app/v1/procurement-reference";
+  const reply = (value: unknown, code = 200) =>
+    new Response(JSON.stringify(value), { status: code, headers: { "Content-Type": "application/json" } });
+  let finishRefresh!: (r: Response) => void;
+  const refresh = new Promise<Response>((resolve) => { finishRefresh = resolve; });
+  let reads = 0;
+  const fetchFake = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input) === companyUrl) return reply({ projects: [] });
+    expect(String(input)).toBe(procurementUrl);
+    expect(init?.method).toBe("POST");
+    expect(init?.credentials).toBe("same-origin");
+    expect(init?.body).toBeUndefined();
+    const headers = new Headers(init?.headers);
+    expect(headers.get("X-Arvectum-CSRF")).toBe(context.session.csrf_token);
+    expect(headers.get("X-Arvectum-Workspace-Release")).toBe(__ARVECTUM_WORKSPACE_RELEASE__);
+    reads += 1;
+    return reads === 1 ? reply(procurement) : refresh;
+  });
+  vi.stubGlobal("fetch", fetchFake);
+
+  render(<Shell context={context} onLogout={() => undefined} />);
+  await screen.findByText("Source status and latest snapshots");
+  expect(fetchFake.mock.calls.map(([input]) => String(input))).toEqual([companyUrl]);
+  const card = screen.getByRole("heading", { name: "Arvectum procurements" }).closest("section");
+  if (!card) throw Error("procurement section unavailable");
+  const portfolio = within(card);
+
+  fireEvent.click(portfolio.getByRole("button", { name: "Read procurement portfolio" }));
+  await portfolio.findByRole("heading", { name: deal });
+  fireEvent.click(portfolio.getByRole("button", { name: "Read procurement portfolio" }));
+  expect(portfolio.queryByRole("heading", { name: deal })).toBeNull();
+  expect(portfolio.queryByText(/Admitted set:/)).toBeNull();
+
+  finishRefresh(status === 200 ? reply({ ...procurement, canonical_authority: true }) : reply({}, status));
+  expect((await portfolio.findByRole("alert")).textContent).toContain("Previous information hidden");
+  expect(portfolio.queryByRole("heading", { name: deal })).toBeNull();
+  expect(portfolio.queryByText(/Admitted set:|No records in this view/)).toBeNull();
+  expect(fetchFake.mock.calls.map(([input]) => String(input))).toEqual([companyUrl, procurementUrl, procurementUrl]);
 });
