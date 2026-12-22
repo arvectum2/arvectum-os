@@ -21,3 +21,19 @@ The product owner’s delegated scope admitted one neutral committed availabilit
 Confirmed: one persisted positive fixture receipt can be read twice with the same result without resampling; a sample marked negative (content failure despite fixture HTTP 200) is evidence only of that sample, not outage, failed TLS or completion; absent artifact, wrong proof pin and unobserved run remain unknown, without borrowing prior success. In the OS readback, an available reference confirms evidence presence, not current site health, operational permission, ticket/SLA completion or product integration. The AWM fixture receipt and OS reference were not wired together.
 
 Coverage of other R12 families is **UNVERIFIED in this slice**: TLS diagnosis, backup, mail event, ticket deduplication/registration, SLA and reports. Treat each separately; no substitute hidden behind a combined green. Reuse separately scoped existing fixture evidence where admitted. Product contracts and actual admission remain separate from source tests.
+
+## SF-113 — Existing contracts and the unbound product edge
+
+[Accepted RFC-0004](../../../rfc/RFC-0004-product-contract-product-experiment-extension-model-v1.0.0.md) keeps domain logic and source authority with the product. [Accepted RFC-0005](../../../rfc/RFC-0005-governed-execution-workflow-model-v1.0.0.md) and [RFC-0006](../../../rfc/RFC-0006-event-provenance-observability-model-v1.0.0.md) require exact execution, authority, version, and evidence boundaries. The existing [Provisional CAP-004 contract](../../../contracts/PHASE-3-PROVISIONAL-CAPABILITY-CONTRACTS.md) provides exactly the allowed read/reconstruction in the OS fixture, not authentication, task delivery, AWM integration or effect replay. [WSF-05](workspace-boundary.md) remains a distinct limited read consumer. No approved source/consumer Product Contract for the actual AWM-to-OS connection is established here.
+
+| Product evidence family | Current finding and smallest missing binding |
+|---|---|
+| Availability | AWM stock fictional receipt behavior verified by SF-112; status mapping compatible as a **read-only reference concept**. Real product-enrolled observation source, exact digest/role and execution scope not admitted; no combined current view. |
+| TLS | HOLD: separately scoped existing synthetic certificate/transport receipt and exact distinction from HTTP/not observed. Availability fixture cannot attest TLS. |
+| Backup | HOLD: admitted exact existing synthetic capture, expected scope and independently verified archive/readback receipt; no customer archive or data action. |
+| Mail events | HOLD: one existing approved isolated identity/dedup fixture and versioned event contract; no send route or mailbox grant. |
+| Ticket registration / deduplication | HOLD: product-owned versioned action/idempotency and separate governing authority for real writes, plus its synthetic failure/retry proof. |
+| SLA | HOLD: product-selected authoritative clock and rule/case scope with a synthetic boundary fixture; not derivable from ACK or sample silence. |
+| Reports | HOLD: exact report snapshot/cutoff and authorized source projection with a synthetic consistency fixture; no live reporting or distribution. |
+
+For the owner's single-task target, the missing integration is precise: an approved, versioned intake for one policy-scoped AWM operation/source with stable task/version and idempotency identity, one durable claimant/transition owner with fenced handback, and a structured result receipt binding execution, source, observation time, outcome and evidence. Expose only the derived result through a separately admitted Workspace binding; Dot or AMC may be intake only through a proven supported scoped transport. These are compatibility and admission checks for a future slice, not an approved schema, role change, parallel writer, arbitrary AI wake or activation. The OS fixture remains useful and testable without any of those live links.
