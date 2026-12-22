@@ -57,3 +57,9 @@ Proposed location: end of [AES-001 §4](../../../governance/ARVECTUM-ENGINEERING
 > В существующем проверяемом результате фиксируют вход и версию правил, выбранный метод или причину остановки и ссылку на доказательство. Новый порядок контроля, самостоятельный реестр или изменение полномочий этим пунктом не вводятся.
 
 **Decision state:** PENDING exact adoption decision. Use the approved source/governance process and cite the immutable decision if the text is to become binding. There is no change to Constitution, RFC, ADR, governing checks, project scope, schedules or lifecycle. Until adoption, the current controlled reference fixture and guidance may proceed only under existing eligibility and approvals; do not enforce this draft on other projects.
+
+## Phase 02 review and decision boundary (SF-024)
+
+SF-020–023 was reviewed against Constitution Articles IX–XIII, Accepted RFC-0004/0005/0006/0007, ADR-0002 and AES-001. The exact phase changes only this feature note. Current Constitution, RFCs/ADRs, policies, Product Contracts, catalogs, queue, CI and reference runtime remain unchanged. The labels and examples do not add authority or replace domain ownership. No conflict was found within this nonbinding scope.
+
+**Admitted existing scope:** continue the ordered next reference inventory and, when indicated by its own task, a contained reversible synthetic fixture under existing source/approval rules. Start with SF-030 after phase review, no live product binding, authority change, or external effect. **Not admitted:** making the proposed AES text binding; obtain a separate exact owner-governed decision before any such activation. No additional standard is required to reuse an already eligible local fixture.
