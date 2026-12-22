@@ -88,6 +88,8 @@ def select_next_reference_task(
     if ordered != independently_held_order:
         return _hold("held-order-or-content-mismatch")
     closed_views = tuple(row.task for row in ordered if row.task.status is ReferenceTaskStatus.PASS)
+    if tuple(row.task for row in ordered[:len(closed_views)]) != closed_views:
+        return _hold("reviewed-pass-outside-serial-prefix")
     if independently_reviewed_passes != closed_views:
         return _hold("declared-pass-not-separately-reviewed")
     if any(row.task.status is ReferenceTaskStatus.IN_PROGRESS for row in ordered):

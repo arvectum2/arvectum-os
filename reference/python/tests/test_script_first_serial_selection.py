@@ -83,6 +83,17 @@ class SerialTaskSelectionTests(unittest.TestCase):
         swapped = (self.rows[0], replace(self.rows[1], priority=3), replace(self.rows[2], priority=2))
         self.assertEqual(self.select(swapped).reason, "held-order-or-content-mismatch")
 
+    def test_independently_reviewed_pass_after_earlier_open_blocks_whole_lane(self):
+        earlier = previous.fictional_task_record("earlier-open")
+        invalid_order = (
+            SerialQueueCandidate(project_serial_task(earlier), 1, ReferenceQueueAuthority.AUTO),
+            SerialQueueCandidate(self.closed, 2, ReferenceQueueAuthority.AUTO),
+        )
+        review = held_fixture_review(material_inputs=(earlier,))
+        outcome = self.select(invalid_order, independently_held_order=invalid_order, held_review=review)
+        self.assertEqual((outcome.state, outcome.reason, outcome.task),
+                         (SerialSelectionState.HOLD, "reviewed-pass-outside-serial-prefix", None))
+
     def test_same_predecessor_subject_with_stale_version_does_not_count_as_closed(self):
         old = self.transition_fixture.active
         stale_next = previous.fictional_task_record("stale-next", predecessor=old)
