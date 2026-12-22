@@ -11,3 +11,9 @@ R10 / AC07. Preserve a redacted **Observation** and attributed **Organizational 
 | Retention and purpose | One sanitized fixture record for reproduction and prevention review; no raw input or ability to promote it. A validated cause, a tested change and any governing approval remain separate. |
 
 The [defect registration fixture](../../../../reference/python/tests/test_script_first_defect_registration.py) binds source-role provenance in the existing Memory/Knowledge contract; the next step is bounded cause analysis, not a runtime change.
+
+## SF-091 — Causal analysis and remaining unknown
+
+The failure to confirm was in observation, not established in the mirrored effect. The original command sequence waited for the workflow before checking the remote refs; if its wait did not return, that invocation could not deliver the subsequent exact-ref evidence. The workflow and remote refs existed independently of that watching command. Independent readback established first matching refs with the job still running and then exact terminal success. It did not establish which timeout, transport or scheduler condition caused the original missing result.
+
+A fixture with an interrupted watcher reproduced the ordering: zero ref checks through that call, exact matching refs and terminal success through separate reads, zero publication actions in the reproduction. This demonstrates the bounded control-flow defect, not the original transport's internal cause. A missing/failed watch must stay unknown until independent readback; it is not evidence to resend, undo, or mark complete.
