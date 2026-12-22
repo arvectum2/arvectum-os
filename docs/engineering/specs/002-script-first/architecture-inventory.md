@@ -26,3 +26,19 @@ Next ordered step: SF-011 checks which seams have runnable paths and which are c
 - Tracked control inputs at the inventory baseline: `current-task.yaml` v2 is idle (no task or authority); `execution-queue.yaml` v1 owns declared ordering and has no Spec 002 work item; `executor-policy.yaml` v2 declares resumable transitions, predecessor checks, the lease and fail-closed approval conditions; `watchdog.yaml` v1 names an hourly external ChatGPT scheduled task and its required input list. These files express configuration or state; they do not execute actions themselves.
 - The three non-placeholder files under `.agent/checkpoints/` are historical, task-scoped state/evidence for P10.08, P10.09-D and P10.10. They are neither an active Spec 002 checkpoint nor a permission grant. Spec 002's serial predecessor chain is not replaced by the general queue's option to find independent items.
 - Consumer evidence: the [watchdog audit ledger](https://github.com/arvectum2/arvectum-os/issues/6) contains historical watchdog reporting (latest visible report 2026-10-07 UTC when inspected). The repository's workflow, reference code and Spec Kit script inventory revealed no checked-in entrypoint loading these files (exact names and indirect path markers checked). This does not rule out an out-of-repository consumer. Present enrollment, wake delivery, transactional queue use and active Company merge authority are not verified; no re-enrollment, state write, or merge is inferred.
+
+## OS-side integration boundaries (SF-013)
+
+The evidence here is the pinned Arvectum OS source only. A repository name, roadmap locator, proposed adapter or prior implementation note is not a verified current binding, permission or deployment.
+
+| Integration | OS-side declaration and ownership |
+|---|---|
+| AMC / Mission Control | [Workspace First WSF-05](../../../roadmap/WORKSPACE-FIRST-DELIVERY.md) derives a read view from already admitted Company records. [Owner project queue 0.5.8](../../../contracts/WSF-05-OWNER-PROJECT-QUEUE-v0.5.8.md) scopes Company as source and Workspace as display, with independent local read grant and activation. No distinct standalone AMC adapter or current runtime admission was verified here. |
+| ARC | Scoped OS contract/admission for ARC not verified. A tool or transport connection is not a grant to a device or to governed OS operations. |
+| Arvectum Skills | Scoped OS contract/admission for Skills not verified. A skill may guide work; it does not establish runtime authority or a platform decision. |
+| Infrastructure | Scoped OS contract/admission for Infrastructure not verified. Host/tooling responsibilities do not migrate to the OS reference harness by implication. |
+| AWM | Scoped OS contract/admission for AWM not verified. Spec 002 R12 proposes a bounded later domain pilot, not operational authority; AWM domain rules and sources remain product-owned. |
+| Tender Agent | [Provisional WSF-07B 0.7.0](../../../contracts/WSF-07B-INTERNAL-PROCUREMENT-REFERENCE-PROVISIONAL-v0.7.0.md) is an exact bounded read-only procurement reference; Tender Agent owns domain/source semantics, Company admits exact records, OS enforces the boundary and Workspace projects them. An [implementation note](../../../implementation/WSF-07B-INTERNAL-PROCUREMENT-REFERENCE-INTEGRATION.md) records candidate work, not source activation; no historical contract or newer draft expands this read scope. |
+| Data Platform | [WSF-07A locator successor 0.6.1](../../../contracts/WSF-07A-REGISTRY-LOCATOR-SUCCESSOR-PROVISIONAL-v0.6.1.md) resolves the existing PORT-007 roadmap locator in the versioned registry. This is a read-only roadmap input, not data-plane access, and does not transfer Data Platform domain authority or establish active collection. |
+
+For all seven, keep canonical external source, OS enforcement and derived display distinct. No other repository/profile, endpoint, private binding or live operation was accessed.
