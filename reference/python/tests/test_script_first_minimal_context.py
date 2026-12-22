@@ -1,5 +1,5 @@
 """SF-073: measure a scoped synthetic context lookup, not a production loader."""
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import hashlib
 import json
 import unittest
@@ -7,11 +7,17 @@ import unittest
 from arvectum_os_ref.execution import GovernedVersionPin
 from arvectum_os_ref.reference_task_context import project_reference_task_context
 import test_script_first_task_context as fixtures
+from test_script_first_fixture_selection import held_fixture_review
 
 
-def measure_minimal_context(*, unrelated_size=1024, absent_clause=False):
+def measure_minimal_context(*, unrelated_size=1024, absent_clause=False, checkpoint_task=None, with_sources=False):
     fixture = fixtures.ReferenceTaskContextTests()
     fixture.setUp()
+    if checkpoint_task is not None:
+        fixture.task = checkpoint_task
+        fixture.predecessor = None
+        execution = held_fixture_review(material_inputs=(checkpoint_task, fixture.knowledge, fixture.unused)).execution
+        fixture.held = replace(fixture.held, task=checkpoint_task, execution=execution)
     task_key = ("task", GovernedVersionPin.from_record(fixture.held.task))
     clauses = tuple(("clause", item.source, item.clause) for item in fixture.held.citations)
     requirements = tuple(("requirement", item) for item in fixture.held.requirements)
@@ -51,7 +57,8 @@ def measure_minimal_context(*, unrelated_size=1024, absent_clause=False):
         "requirements": tuple((key[1], read(key)) for key in requirements),
     }
     raw = json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf8")
-    return raw, tuple(observed), expected
+    result = raw, tuple(observed), expected
+    return (*result, view, (fixture.product.record, fixture.knowledge)) if with_sources else result
 
 
 def reference_context_measurement():
