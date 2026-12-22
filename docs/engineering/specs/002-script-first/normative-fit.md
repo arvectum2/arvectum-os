@@ -26,3 +26,22 @@ Record the bounded operation and its declared effect separately: read-only, tran
 | H1 — required human decision: controlling rules reserve this exact decision to a named human role | The authorized owner decides whether an incompatible destination ref may be reconciled or retained. | Deliver exact evidence/options and wait for that decision; an AI opinion, test pass, or generic standing preference is not approval. |
 
 **Ambiguity handling.** Split mixed work: inspect (S0), compare (S1), explain only if needed (A1), obtain the reserved decision (H1), and execute the separately authorized effect only afterward. Unknown or conflicting scope, permissions, input version or material rule precedence is **HOLD** until reconciled. An unclassified operation cannot escalate automatically to AI; where the existing rule requires a human, record the actor role and reason rather than relabeling a denial as a technical weakness. A tested Skill may guide execution but does not grant permission or create a fifth method class.
+
+## Software-first selection and explainable fallback (SF-022; proposed guidance)
+
+1. Pin the operation, effect, input versions, governing rules and scope. Apply existing authority, access, environment, validation and required human approval gates first. A proposed allowed method cannot cure a denial or an unknown gate.
+2. For an already-admitted operation, prefer the exact existing approved software; if genuinely missing, propose the smallest deterministic automation and verify it in the admitted fixture. Do not deploy an unapproved substitute. If suitable, use the exact applicable tested Skill as guidance, not a grant. An absent, incompatible or ambiguous match must be observable.
+3. Use authorized AI only for a concrete residual judgment and with minimum permitted context; require validation of its output and record why software and applicable guidance were insufficient. Where the governing decision is reserved to a human, prepare evidence and stop at that role's decision. Do not send private data or change model/provider/authority by fallback.
+4. After an uncertain or partial consequential result, reconcile the original execution and recorded effects before doing anything that could duplicate them. Do not retry on a different executor just to obtain a success status.
+
+A decision record should cite the operation/effect, input and rule pins, gate result, selected capability and version (or no selection), reason and evidence reference. Keep the exact uncertainty and next authorized action; do not retain unnecessary payload or treat a decision record as execution evidence. For an eligible deterministic fixture count actual LLM calls separately; only the measured zero is a zero.
+
+| Case | Expected review outcome |
+|---|---|
+| SF-FB-01: Approved exact validator matches pinned input and scope | Use the existing deterministic validator; do not consult an LLM, and record the actual run separately. |
+| SF-FB-02: No eligible implementation exists, but the rule is complete and reproducible | Propose and test the smallest deterministic fixture first. Missing deployment approval still blocks operational execution. |
+| SF-FB-03: A tested Skill applies but points to a command outside the current authority | HOLD that action; the Skill supplies guidance only. |
+| SF-FB-04: Two candidates match with no controlling precedence, or authorization is unknown/expired | HOLD; record the conflicting pins or missing decision. No arbitrary match, alternate provider or automatic AI escalation. |
+| SF-FB-05: Direct tools and tested guidance cannot answer a permitted, narrowly scoped judgment | Permit A1 as a labeled draft only when its authorized context and validation are identified; no consequential effect. |
+| SF-FB-06: Governing rule requires a human or the intellectual service is unavailable | Await the reserved human decision with evidence; if no already-approved deterministic way satisfies the authorized operation, checkpoint/HOLD rather than substitute scope, credentials or model. |
+| SF-FB-07: A previous invocation might already have made a consequential change | Reconcile exact prior evidence and scope; no duplicate or blind retry through any fallback. |
