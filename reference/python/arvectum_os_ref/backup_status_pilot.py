@@ -86,3 +86,29 @@ def project_backup_status(target, as_of_utc, facts=(), held=()):
                               "receipt_sha256":pin}
     return {"schema":SCHEMA,"target":target,"as_of_utc":as_of_utc,
             "current_backup":"UNKNOWN","current_restore":"UNKNOWN","history":history}
+
+@dataclass(frozen=True, slots=True)
+class PinnedHistory:
+    target: str
+    facts: tuple[Fact, ...]
+    held_fact_sha256: tuple[str, ...]
+
+
+def project_backup_batch(as_of_utc, histories=()):
+    """One operation for all predeclared targets, without changing site admission."""
+    if type(histories) is not tuple or len(histories) > len(TARGETS):
+        raise ValueError("bounded backup cohort required")
+    by_target = {}
+    for row in histories:
+        if (type(row) is not PinnedHistory or type(row.target) is not str or
+                row.target not in TARGETS or row.target in by_target):
+            raise ValueError("foreign or duplicate backup target")
+        by_target[row.target] = row
+    results = []
+    for site in TARGETS:
+        row = by_target.get(site, PinnedHistory(site, (), ()))
+        result = project_backup_status(site, as_of_utc, row.facts, row.held_fact_sha256)
+        result["source_state"] = "HISTORY_ONLY" if any(result["history"].values()) else "UNKNOWN"
+        results.append(result)
+    return {"schema":"arvectum.pilot.backup-status-batch/1","as_of_utc":as_of_utc,
+            "results":results}
