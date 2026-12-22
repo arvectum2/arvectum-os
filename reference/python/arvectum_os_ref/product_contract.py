@@ -184,6 +184,41 @@ class CanonicalAccessDeclaration:
         )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ReferenceFixtureMethod:
+    """Descriptive metadata for one offline reference method, not a grant.
+
+    Schema and source/test names are identifiers only: no dynamic import,
+    dispatch or lifecycle decision follows from these strings alone. Identity,
+    scope, gates and dependencies stay in the existing Product Contract.
+    """
+
+    method_class: str
+    purpose: str
+    input_schemas: tuple[str, ...]
+    output_schema: str
+    result_schema: str
+    environment: str
+    timeout_ms: int
+    retry_policy: str
+    idempotency: str
+    implementation_ref: str
+    test_refs: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for value in (
+            self.method_class, self.purpose, self.output_schema, self.result_schema,
+            self.environment, self.retry_policy, self.idempotency, self.implementation_ref,
+        ):
+            if type(value) is not str:
+                raise ValueError("reference fixture metadata requires immutable text")
+        for refs in (self.input_schemas, self.test_refs):
+            if type(refs) is not tuple or any(type(item) is not str for item in refs):
+                raise ValueError("reference fixture references must be immutable text tuples")
+        if type(self.timeout_ms) is not int:
+            raise ValueError("reference fixture timeout must be an integer")
+
+
 @dataclass(frozen=True, slots=True)
 class ProductOperationDeclaration:
     """Boundary-relevant semantics for one product-visible platform operation."""
@@ -194,6 +229,7 @@ class ProductOperationDeclaration:
     required_gates: tuple[GovernedGateKind, ...]
     canonical_accesses: tuple[CanonicalAccessDeclaration, ...]
     failure_behavior: str
+    reference_fixture_method: ReferenceFixtureMethod | None = None
 
     def __post_init__(self) -> None:
         _require_text(self.operation_name, label="Product Contract operation_name")
@@ -222,6 +258,11 @@ class ProductOperationDeclaration:
         ):
             raise ValueError("canonical_accesses must contain CanonicalAccessDeclaration values")
         _require_text(self.failure_behavior, label="Product Contract operation failure behavior")
+        if self.reference_fixture_method is not None:
+            if type(self.reference_fixture_method) is not ReferenceFixtureMethod:
+                raise ValueError("reference fixture metadata must use ReferenceFixtureMethod")
+            if self.side_effect_classes != (OperationSideEffectClass.READ_ONLY,) or self.canonical_accesses:
+                raise ValueError("reference fixture metadata is only for derived read-only operations")
 
 
 @dataclass(frozen=True, slots=True)

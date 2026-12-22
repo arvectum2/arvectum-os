@@ -54,6 +54,7 @@ from .product_contract import (
     ProductContractLifecycleError,
     ProductContractOperationError,
     ProductContractSecurityBoundaryError,
+    ReferenceFixtureMethod,
 )
 from .security import OrganizationScope
 from .workflow import OperationSideEffectClass
@@ -150,6 +151,7 @@ class DeclaredOperationEvidence:
     side_effect_classes: tuple[OperationSideEffectClass, ...]
     required_gates: tuple[GovernedGateKind, ...]
     failure_behavior: str
+    reference_fixture_method: ReferenceFixtureMethod | None = None
 
     def __post_init__(self) -> None:
         _require_text(self.operation_name, label="declared operation_name")
@@ -164,6 +166,11 @@ class DeclaredOperationEvidence:
         if any(not isinstance(item, GovernedGateKind) for item in self.required_gates):
             raise ValueError("declared operation gates must use GovernedGateKind values")
         _require_text(self.failure_behavior, label="declared operation failure behavior")
+        if self.reference_fixture_method is not None and (
+            type(self.reference_fixture_method) is not ReferenceFixtureMethod
+            or self.side_effect_classes != (OperationSideEffectClass.READ_ONLY,)
+        ):
+            raise ValueError("declared reference fixture metadata requires a typed read-only operation")
 
 
 @dataclass(frozen=True, slots=True)
@@ -379,6 +386,7 @@ def validate_product_contract_declaration(
             side_effect_classes=item.side_effect_classes,
             required_gates=item.required_gates,
             failure_behavior=item.failure_behavior,
+            reference_fixture_method=item.reference_fixture_method,
         )
         for item in contract.operations
     )
