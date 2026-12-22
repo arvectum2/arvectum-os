@@ -318,12 +318,15 @@ def evaluate_product_contract_dependencies(
     contract: ProductContract,
     effective_product_contract: GovernedVersionPin,
     governed_versions: tuple[GovernedDependencyVersionEvidence, ...],
+    expected_fixture_contract: GovernedVersionPin | None = None,
 ) -> DependencyCompatibilityReport:
     """Evaluate explicit dependency compatibility without selecting an alternative version.
 
     The exact Product Contract is revalidated first. ``effective_product_contract``
     is a required continuity pin so callers cannot silently resolve against a newer
     or different Product Contract version than the one they intend to rely upon.
+    The separately held fixture pin is optional, default off, and does not
+    establish permission or skip any compatibility checks.
     """
 
     if not isinstance(contract, ProductContract):
@@ -335,7 +338,13 @@ def evaluate_product_contract_dependencies(
     ):
         raise TypeError("governed_versions must be an immutable tuple of governed dependency evidence")
 
-    validation = validate_product_contract_declaration(contract=contract)
+    if expected_fixture_contract is not None and expected_fixture_contract != effective_product_contract:
+        raise ProductContractResolutionContinuityError(
+            "held reference fixture and effective Product Contract Version must match"
+        )
+    validation = validate_product_contract_declaration(
+        contract=contract, expected_fixture_contract=expected_fixture_contract,
+    )
     if validation.product_contract != contract.version_pin:
         raise ProductContractResolutionContinuityError(
             "declaration validation evidence does not preserve the source Product Contract Version"
@@ -387,6 +396,7 @@ def resolve_product_contract_dependencies(
     contract: ProductContract,
     effective_product_contract: GovernedVersionPin,
     governed_versions: tuple[GovernedDependencyVersionEvidence, ...],
+    expected_fixture_contract: GovernedVersionPin | None = None,
 ) -> DependencyCompatibilityReport:
     """Resolve exact Product Contract dependencies or fail closed deterministically.
 
@@ -399,6 +409,7 @@ def resolve_product_contract_dependencies(
         contract=contract,
         effective_product_contract=effective_product_contract,
         governed_versions=governed_versions,
+        expected_fixture_contract=expected_fixture_contract,
     )
     for evaluation in report.evaluations:
         if evaluation.decision is not DependencyCompatibilityDecision.COMPATIBLE:

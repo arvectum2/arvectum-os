@@ -45,7 +45,7 @@ def fixture_contract():
     return replace(stock, record=record, operations=(op,))
 
 
-def held_fixture_review(*, deny=None):
+def held_fixture_review(*, deny=None, material_inputs=()):
     contract = fixture_contract()  # independent fixture builder, never passed a candidate
     actor = contract.record.creation_actor
     op, = contract.operations
@@ -74,7 +74,7 @@ def held_fixture_review(*, deny=None):
     )
     created = start_governed_execution(
         organization=contract.organization, actor=actor, workflow=workflow,
-        operation_name=op.operation_name, material_inputs=(contract.record,),
+        operation_name=op.operation_name, material_inputs=(contract.record, *material_inputs),
         required_gates=op.required_gates,
         execution_id=_id("execution", "fictional-selection"),
         version_id=_id("execution-version", "fictional-created"), created_at=START,
