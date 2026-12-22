@@ -93,6 +93,15 @@ class SerialCheckpointTests(unittest.TestCase):
         with self.assertRaises(CheckpointValidationError):
             self.prepare(claim_marker=b"unrelated", independently_held_claim_sha=sha256(b"unrelated").hexdigest())
 
+    def test_same_exact_task_pin_cannot_claim_a_different_nonterminal_status(self):
+        altered = replace(self.view, status=ReferenceTaskStatus.IN_PROGRESS)
+        self.assertEqual(altered.task, self.pin)
+        with self.assertRaises(CheckpointValidationError):
+            self.prepare(view=altered)
+        ready = self.prepare()
+        with self.assertRaises(CheckpointValidationError):
+            self.verify(ready.body, ready.reference, view=altered)
+
     def test_missing_blocker_or_premature_terminal_status_holds(self):
         with self.assertRaises(CheckpointValidationError):
             self.prepare(next_action=CheckpointNextAction.AWAIT_REVIEW)

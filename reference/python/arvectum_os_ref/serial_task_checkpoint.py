@@ -66,6 +66,7 @@ def prepare_reference_checkpoint(
         raise CheckpointValidationError("checkpoint requires the exact held task and claim marker")
     if (
         type(view.status) is not ReferenceTaskStatus
+        or view.status.value != independently_held_task.lifecycle_status
         or view.status not in (ReferenceTaskStatus.OPEN, ReferenceTaskStatus.IN_PROGRESS, ReferenceTaskStatus.BLOCKED)
         or type(view.operation_name) is not str or not view.operation_name.strip()
         or (view.execution is not None and (type(view.execution) is not GovernedVersionPin
