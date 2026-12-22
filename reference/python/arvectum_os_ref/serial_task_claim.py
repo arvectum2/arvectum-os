@@ -42,6 +42,15 @@ class ReferenceClaimResult:
     marker_sha256: str | None = None
 
 
+def reference_claim_bytes(task: GovernedVersionPin) -> bytes:
+    """Describe the exact marker bytes without creating any claim."""
+    return json.dumps(
+        {"schema": "reference-serial-claim/1", "task_subject": identity_token(task.subject_id),
+         "task_version": identity_token(task.version_id)},
+        separators=(",", ":"), sort_keys=True,
+    ).encode("ascii") + b"\n"
+
+
 def claim_reference_task(
     selection: SerialSelection, *, held: HeldReferenceClaimScope | None,
 ) -> ReferenceClaimResult:
@@ -60,12 +69,7 @@ def claim_reference_task(
         or type(held.device) is not int or type(held.inode) is not int
     ):
         return hold
-    task = held.selected_task
-    body = json.dumps(
-        {"schema": "reference-serial-claim/1", "task_subject": identity_token(task.subject_id),
-         "task_version": identity_token(task.version_id)},
-        separators=(",", ":"), sort_keys=True,
-    ).encode("ascii") + b"\n"
+    body = reference_claim_bytes(held.selected_task)
     if len(body) > 4096:
         return hold
     try:
