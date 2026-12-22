@@ -45,3 +45,15 @@ A decision record should cite the operation/effect, input and rule pins, gate re
 | SF-FB-05: Direct tools and tested guidance cannot answer a permitted, narrowly scoped judgment | Permit A1 as a labeled draft only when its authorized context and validation are identified; no consequential effect. |
 | SF-FB-06: Governing rule requires a human or the intellectual service is unavailable | Await the reserved human decision with evidence; if no already-approved deterministic way satisfies the authorized operation, checkpoint/HOLD rather than substitute scope, credentials or model. |
 | SF-FB-07: A previous invocation might already have made a consequential change | Reconcile exact prior evidence and scope; no duplicate or blind retry through any fallback. |
+
+## Candidate AES-001 insertion (SF-023; PENDING adoption)
+
+Proposed location: end of [AES-001 §4](../../../governance/ARVECTUM-ENGINEERING-STANDARD.md), before §5. The existing Bootstrap v0.1.0 text (blob `55e73f89dc75d3c9b3728a668eaf121e45d04078`) is unchanged. If adopted as a new compatible engineering requirement, AES-001 §20 implies a minor version proposal; this record does not assign or publish that version.
+
+> **Выбор метода исполнения.** Для уже допущенной операции сначала применяют существующее проверенное программное средство с подходящим контрактом. Если готового средства нет, проверяют возможность небольшого детерминированного решения на допущенном стенде. Применимый проверенный Skill — руководство, а не разрешение.
+>
+> ИИ используют только для оставшегося содержательного суждения в допустимом контексте, с указанием причины и проверкой результата. Действие, требующее человеческого решения, остаётся за надлежащей ролью. Неопределённость в допуске или последствиях прежнего запуска требует остановки и сверки, а не альтернативного исполнения.
+>
+> В существующем проверяемом результате фиксируют вход и версию правил, выбранный метод или причину остановки и ссылку на доказательство. Новый порядок контроля, самостоятельный реестр или изменение полномочий этим пунктом не вводятся.
+
+**Decision state:** PENDING exact adoption decision. Use the approved source/governance process and cite the immutable decision if the text is to become binding. There is no change to Constitution, RFC, ADR, governing checks, project scope, schedules or lifecycle. Until adoption, the current controlled reference fixture and guidance may proceed only under existing eligibility and approvals; do not enforce this draft on other projects.
