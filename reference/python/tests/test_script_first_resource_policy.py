@@ -27,6 +27,7 @@ class _Software(str, Enum):
 class _Resource(str, Enum):
     AVAILABLE_WITHIN_BOUND = "available-within-bound"
     LIMIT = "limit"
+    UNAVAILABLE = "unavailable"
     UNKNOWN = "unknown"
 
 

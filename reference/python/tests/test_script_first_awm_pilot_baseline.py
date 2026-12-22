@@ -55,7 +55,7 @@ def pilot_fixture_inputs():
     return manifest, constraints, receipt_sha
 
 
-def observe_local_pilot_baseline():
+def observe_local_pilot_baseline(*, with_view=False):
     manifest, constraints, receipt_sha = pilot_fixture_inputs()
     source = stock._input_record(manifest, constraints)
     held = held_fixture_review(material_inputs=(source,))
@@ -72,10 +72,11 @@ def observe_local_pilot_baseline():
         raise RuntimeError("one exact fictional readback is required, not synthetic success by declaration")
     view_digest = stock._digest(tuple((item.role, item.version_id.value, item.availability.value)
                                     for item in result.evidence))
-    return PilotBaselineObservation(
+    sample = PilotBaselineObservation(
         "one capability readback over one fictional receipt", 1, 1, adapter.call_count, elapsed,
         receipt_sha, view_digest, len(result.evidence), 0, 0,
     )
+    return (sample, result) if with_view else sample
 
 
 class LocalPilotBaselineTests(unittest.TestCase):
