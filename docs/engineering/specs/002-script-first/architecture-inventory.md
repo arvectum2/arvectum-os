@@ -42,3 +42,15 @@ The evidence here is the pinned Arvectum OS source only. A repository name, road
 | Data Platform | [WSF-07A locator successor 0.6.1](../../../contracts/WSF-07A-REGISTRY-LOCATOR-SUCCESSOR-PROVISIONAL-v0.6.1.md) resolves the existing PORT-007 roadmap locator in the versioned registry. This is a read-only roadmap input, not data-plane access, and does not transfer Data Platform domain authority or establish active collection. |
 
 For all seven, keep canonical external source, OS enforcement and derived display distinct. No other repository/profile, endpoint, private binding or live operation was accessed.
+
+## Existing capability toolbox (SF-030)
+
+| Surface and architectural owner | Existing interface and evidence | Disposition for this spec |
+|---|---|---|
+| Platform catalog and declarations | [Platform catalog](../../../catalogs/PLATFORM-CAPABILITY-CANDIDATE-CATALOG.md), [CAP-004 provisional contract §7](../../../contracts/PHASE-3-PROVISIONAL-CAPABILITY-CONTRACTS.md), `ProductOperationDeclaration` and `validate_product_contract_declaration` in the reference harness; P5.02 tests from SF-011. | Existing operation owns declared effects, gates, dependency and failure. Reuse contract identity/version/owner/scope, not a parallel registration. |
+| Platform pure operation and bounded adapter | `audit_reconstruction_support.reconstruct_audit_view(manifest, organization, dispositions) -> AuditReconstructionView`; `IntegrationCapabilityAdapter.reconstruct_execution` plus its existing governed admission. P3.06 and P5.08. | Select the exact existing typed reconstruction for **one local synthetic fixture only**. Do not replay an effect or broaden evidence/source access. |
+| Platform CLI/script | `p7_10_portability_proof.py`: verify the exact transferred fixture package; prepare/restore have separate write scopes. `test_p7_10_portability_proof.py` is the existing suite. | Reusable CLI, but not part of this reconstruction fixture. Do not run host portability, deployment or restore. |
+| Workspace API/adapter, product-owned | `workspace_app/wsf_procurement_reference_routes.py` exposes the WSF-07B read-only reference through the existing scoped runtime; `test_wsf_procurement_reference_routes.py`. | Interface precedent only. The product controls domain sources and live activation; no local listener/endpoint access. |
+| Workspace cutover planner/operator, product-owned | `workspace_app/wsf_company_control_cutover.py` provides `Plan` and `advance(plan, io)` with journaled transitions; existing AC402/403 controls. | Not a universal task planner and not eligible for this pure fixture; it can write through its operator IO. |
+
+Native scoped evidence: existing P3.06 reconstruction 12/12 and P5.08 integration adapter 11/11 under Python 3.15.3, no skips, network/writes/process spawning denied. Inventory conclusion: add only missing fixture method/typed schema/environment/test metadata alongside the existing exact operation declaration as a non-authoritative projection. Preserve the original CAP-004 lifecycle and defer validation, selection and execution to SF-032–034.
