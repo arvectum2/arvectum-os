@@ -15,21 +15,35 @@
 - [ ] R14 closure, candidate and approvals verified.
 - [ ] R15 one executor, strict order, no fabricated approval.
 
-Traceability matrix (populate SF-014; update SF-123):
+Traceability matrix — initial baseline at SF-014; reconcile at SF-123. Dispositions describe the whole requirement, not one tested fragment. No checkbox or admission changes. See [SF-010–013 source inventory](architecture-inventory.md) and [normative requirements and criteria](spec.md). The reference test baseline is 88/88 selected existing suites in SF-011; no new end-to-end Script-first conformance is claimed.
+
 | Requirement | Authoritative source/version | Existing implementation | Task and criterion | Test/evidence | Disposition | Authority/decision |
 |---|---|---|---|---|---|---|
-| R01 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R02 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R03 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R04 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R05 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R06 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R07 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R08 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R09 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R10 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R11 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R12 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R13 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R14 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
-| R15 | TBD | TBD | See tasks.md | Pending | OPEN | Pending |
+| R01 | RFC-0001/0002 1.0.0; roadmap 3.04.0 | Architecture and reference inventory | SF-010–015, AC01 | SF-010–013 identify exact models, runtime surfaces, and unknown bindings; SF-015 remains | PARTIAL | Inventory only; no duplicate or promotion |
+| R02 | Constitution 1.2.0; Accepted RFC/ADR; AES-001 | Source precedence and owner residual authority | SF-001–003, SF-020–024, AC03/AC10 | Startup scope verified; canonical scheduling not granted by feature proposal | PARTIAL | Existing admission unchanged |
+| R03 | RFC-0005 1.0.0 §3; Spec 002 Draft | Existing side-effect classes, no verified S0/S1/A1/H1 selection | SF-021–022, SF-033, AC02 | Stock execution tests prove side-effect/authority, not selection | SPECIFIED | Proposed classification cannot grant rights |
+| R04 | RFC-0004 1.0.0 §3; Capability Candidate Catalog | Existing catalog and Product Contract declaration validator | SF-030–034, AC01/AC02 | Stock declaration suite verified; capability task matching/required result schema not proven | PARTIAL | Reuse catalog; registration is not authorization |
+| R05 | RFC-0003/0005 1.0.0; executor-policy v2 | Reference gates and declared authority policy | SF-040–045, AC03 | Governed Execution reference tests; Spec 002 precedence/exception regression still pending | PARTIAL | Unknown, expired or conflicting authority must HOLD |
+| R06 | RFC-0005 1.0.0 §3; queue v1; watchdog v1 | Declarative queue, historical audit, stock execution semantics | SF-050–058, AC04 | SF-003 linear chain; SF-012 no checked-in queue consumer verified; no transactional restart proof | PARTIAL | No active scheduler/merge admission inferred |
+| R07 | AES-001; RFC-0005/0006 1.0.0 | Existing fitness, reference CI and evidence | SF-060–065, AC10 | SF-011 selected suites and accepted exact feature diffs; no negative closure proof | PARTIAL | Independent review is separate from executor and owner consent |
+| R08 | RFC-0002 1.0.0 §8; RFC-0005 1.0.0 §3 | Typed Execution Context | SF-070–075, AC05 | Stock context tests verify a record envelope; no minimal restart payload observed | PARTIAL | Pin effective sources; do not import stale private context |
+| R09 | Accepted engineering/authority rules; Spec 002 Draft | No verified Spec 002 resource/fallback selection | SF-080–085, AC06 | No fallback-under-unavailable-model run or cost/token comparison | SPECIFIED | Model/authority constraints stay in force |
+| R10 | RFC-0007 1.0.0 §3–5 | Reference memory/knowledge governance | SF-090–095, AC07 | Stock governance suite; no repeated actual defect before/after | PARTIAL | Promotion requires its separate decision |
+| R11 | RFC-0004 1.0.0; Workspace WSF-05 | Existing read-only Mission Control projections | SF-100–104, AC08 | SF-013 scoped access contract; no verified Spec 002 projection/runtime binding | PARTIAL | Company source, OS gates, view only |
+| R12 | RFC-0004 1.0.0; Spec 002 Draft | AWM domain boundary; no verified OS pilot binding | SF-110–117, AC09 | SF-013 scope unknown; no fixture execution attributed to Spec 002 | BLOCKED | Explicit bounded pilot scope and matching admitted binding required |
+| R13 | OS Platform Metrics; Spec 002 Draft | Metrics vocabulary; no measured Spec 002 denominator | SF-111/SF-116, SF-120–121, AC02/AC09 | No matched operational population or repeat-defect baseline | SPECIFIED | Missing metrics stay unknown |
+| R14 | AES-001; RFC-0001 1.0.0; roadmap 3.04.0 | Existing regression/testing and exact candidate reviews | SF-122–127, AC10 | Earlier exact feature review is not immutable final acceptance | PARTIAL | No canonical closure from Draft |
+| R15 | Spec 002 Draft; RFC-0005 1.0.0 §3 | Sequential task dependencies and one assigned executor | SF-003, SF-054–058, SF-125–126, AC04/AC10 | Exact structural count, ordered checkpoints, independent evidence; no forced overlap/restart test | PARTIAL | One executor; blocked predecessor does not authorize skipping |
+
+| Criterion | Checkpoint and measured or missing evidence | Disposition |
+|---|---|---|
+| AC01 | SF-010–013 mapped model, catalog, validators and existing consumers; SF-015/SF-030–034 must prove concrete reuse instead of duplication | PARTIAL |
+| AC02 | SF-033/SF-085 must show one deterministic match, no LLM call, and explicit ambiguity/refusal; not witnessed | MISSING |
+| AC03 | SF-011 governed gate fixtures support a bounded reference; SF-043/SF-045 must test actual Spec 002 missing, expired and conflicting scope | PARTIAL |
+| AC04 | SF-003 verified linear dependencies and SF-012 inspected declarations; SF-054–058 need a duplicate-claim/hold/restart execution witness | PARTIAL |
+| AC05 | SF-011 verifies typed context, not revision-normalized checkpoint restart; SF-071–075 must show conflict and staleness checked without repeated briefing | PARTIAL |
+| AC06 | SF-083/SF-085 need actual unavailable-model fixture, correct approved deterministic fallback or HOLD | SPECIFIED |
+| AC07 | SF-011 verifies gated learning model; SF-093/SF-095 need the same real defect reproduced before and stopped after | PARTIAL |
+| AC08 | SF-013 verified existing OS-side declaration only; SF-103–104 require parity with source, stale/unknown behavior and no implied rights | PARTIAL |
+| AC09 | SF-110–117 require a separately admitted reversible AWM fixture scope, bounded source binding and failure/restart measurements | BLOCKED |
+| AC10 | Exact startup/feature evidence exists; SF-062/SF-065/SF-125–127 must prove final closure denies failed, stale and absent acceptance | PARTIAL |
