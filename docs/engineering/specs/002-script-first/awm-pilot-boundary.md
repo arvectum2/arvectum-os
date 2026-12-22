@@ -37,3 +37,16 @@ Coverage of other R12 families is **UNVERIFIED in this slice**: TLS diagnosis, b
 | Reports | HOLD: exact report snapshot/cutoff and authorized source projection with a synthetic consistency fixture; no live reporting or distribution. |
 
 For the owner's single-task target, the missing integration is precise: an approved, versioned intake for one policy-scoped AWM operation/source with stable task/version and idempotency identity, one durable claimant/transition owner with fenced handback, and a structured result receipt binding execution, source, observation time, outcome and evidence. Expose only the derived result through a separately admitted Workspace binding; Dot or AMC may be intake only through a proven supported scoped transport. These are compatibility and admission checks for a future slice, not an approved schema, role change, parallel writer, arbitrary AI wake or activation. The OS fixture remains useful and testable without any of those live links.
+
+## SF-116 — Same-scope baseline comparison
+
+SF-111 and SF-114 used the same one eligible fictional receipt, exact input digest and result digest, one existing stock readback, five evidence rows and the same local operation timing boundary within each interpreter. Pair matching and both exact sample seals were checked without rerunning work. The readback succeeded without the fictional model port; there was no provider path and no owner prompt **inside** either measured pure fixture.
+
+| Local regime (one sample each) | Baseline wall ns | Model-unavailable wall ns | Deterministic readbacks / eligible |
+|---|---:|---:|---:|
+| 3.12.16 normal | 243708 | 237292 | 1/1 in both |
+| 3.12.16 optimized | 235709 | 232167 | 1/1 in both |
+| 3.15.3 normal | 271500 | 255625 | 1/1 in both |
+| 3.15.3 optimized | 268708 | 266000 | 1/1 in both |
+
+These are observed fixture elapsed samples, not a performance improvement, quota saving, endpoint latency, historical baseline or target attainment for all tasks/sites. No provider token or cost telemetry or historical owner intervention dataset exists here; all remain unknown. The admitted product availability tests and SF-115 failure, duplicate and restart controls are separate evidence, not counted as additional eligible successful readbacks. Six unmapped product families, live integration and operational readiness remain outside this comparison.
