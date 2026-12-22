@@ -48,17 +48,18 @@ def _fixture_inputs():
 
 
 def _input_record(manifest, constraints):
+    digest = _digest((
+        asdict(manifest), [(asdict(ref), purpose, rights, classification)
+                           for ref, purpose, rights, classification in constraints],
+    ))
     return replace(
         fixture_contract().record,
         subject_id=_id("fixture-input", "fictional-audit-input"),
-        version_id=_id("fixture-version", "fictional-audit-input-v1"),
+        version_id=_id("fixture-version", "fictional-audit-input-sha256-" + digest),
         semantic_type="example.script-first-fixture-input",
         authority_scope="fictional/fixture-input",
         lifecycle_status="Retained",
-        payload=(("input_sha256", _digest((
-            asdict(manifest), [(asdict(ref), purpose, rights, classification)
-                               for ref, purpose, rights, classification in constraints],
-        ))),),
+        payload=(("input_sha256", digest),),
     )
 
 
@@ -148,9 +149,14 @@ class ReferenceFixtureExecutionTests(unittest.TestCase):
         changed = replace(manifest, operation_name="fictional.unreviewed-action")
         with patch(__name__ + ".consume_reconstruction",
                    side_effect=AssertionError("no unauthorized fixture dispatch")) as adapter:
-            for held, actual_manifest in ((denied, manifest), (allowed, changed)):
+            altered_source = _input_record(changed, constraints)
+            alias = replace(altered_source, version_id=source.version_id)
+            for held, actual_manifest, claimed_source in (
+                (denied, manifest, source), (allowed, changed, source),
+                (allowed, changed, altered_source), (allowed, changed, alias),
+            ):
                 with self.assertRaises(PermissionError):
-                    _inspect_one_fixture(fixture_contract(), held=held, input_record=source,
+                    _inspect_one_fixture(fixture_contract(), held=held, input_record=claimed_source,
                                          manifest=actual_manifest, constraints=constraints)
             adapter.assert_not_called()
 
