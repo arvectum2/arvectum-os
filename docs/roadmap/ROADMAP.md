@@ -327,3 +327,7 @@ Previous roadmap blob `8272f8df79a5106f3687d0ce37eb2af4ad659910` (3.03.2). Compa
 ## Engineering linkage candidate (2026-11-20; not admitted)
 
 [Specification](../engineering/specs/001-roadmap-traceability/spec.md) · [Plan](../engineering/specs/001-roadmap-traceability/plan.md) · [Review tasks](../engineering/specs/001-roadmap-traceability/tasks.md). Proposed optional engineering-documentation adapter to existing AES-001. No change to roadmap version/status, canonical sequence, contracts, acceptance gates or authority; no new work admission.
+
+## Script-first engineering linkage candidate (2026-12-22; not admitted)
+
+[Specification 002](../engineering/specs/002-script-first/spec.md) · [Plan](../engineering/specs/002-script-first/plan.md) · [Sequential tasks](../engineering/specs/002-script-first/tasks.md). Proposed engineering work uses existing governance and gates: inventory and evidence first, then bounded candidates as separately admitted. This proposal assigns no canonical task or priority and changes no roadmap version, active lane, approval, authority, or operational state.
