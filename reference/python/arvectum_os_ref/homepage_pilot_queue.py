@@ -34,6 +34,8 @@ class Scope:
     source_sha256: str
     profile_sha256: str
     targets: tuple[str, ...]
+    admission_sha256: str | None = None
+    renderer_sha256: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +46,7 @@ class Observation:
     http: int | None
     render: str
     source_sha256: str
+    transport_sha256: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,10 +72,15 @@ def _scope(scope: Scope):
         not all(_safe(value, TOKEN) for value in scope.targets) or
         len(set(scope.targets)) != len(scope.targets)):
         raise ValueError("scope")
-    return {
+    bound = {
         "contract_sha256": scope.contract_sha256, "source_sha256": scope.source_sha256,
         "profile_sha256": scope.profile_sha256, "targets": list(scope.targets),
     }
+    if scope.admission_sha256 is not None or scope.renderer_sha256 is not None:
+        if not _safe(scope.admission_sha256, HEX) or not _safe(scope.renderer_sha256, HEX):
+            raise ValueError("incomplete source admission")
+        bound.update(admission_sha256=scope.admission_sha256, renderer_sha256=scope.renderer_sha256)
+    return bound
 
 
 def _binding(request: str, scope: Scope) -> bytes:
@@ -208,10 +216,15 @@ def _result_row(row, target, started, finished):
         raise ValueError("HTTP evidence without verified TLS")
     if row.render in ("PAINTED", "NO_VISIBLE_CONTENT", "PARTIAL") and row.http != 200:
         raise ValueError("visible-homepage evidence without HTTPS HTTP 200")
-    return {
+    bounded = {
         "target": target, "observed_utc": row.observed_utc, "tls": row.tls,
         "http": row.http, "render": row.render, "evidence_sha256": row.source_sha256,
     }
+    if row.transport_sha256 is not None:
+        if not _safe(row.transport_sha256, HEX):
+            raise ValueError("invalid receipt provenance")
+        bounded["transport_receipt_sha256"] = row.transport_sha256
+    return bounded
 
 
 def consume(
@@ -238,6 +251,9 @@ def consume(
             raise ValueError("incomplete batch or reversed clock")
         facts = [_result_row(row, target, started, finished)
                  for target, row in zip(scope.targets, rows, strict=True)]
+        transport_pins = {fact.get("transport_receipt_sha256") for fact in facts}
+        if len(transport_pins) != 1 or (scope.admission_sha256 is not None and None in transport_pins):
+            raise ValueError("incomplete or mixed receipt provenance")
         if len({fact["evidence_sha256"] for fact in facts}) != len(facts):
             raise ValueError("one evidence identity reused across different targets")
         envelope = {
