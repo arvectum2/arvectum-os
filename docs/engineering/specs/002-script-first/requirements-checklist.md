@@ -63,3 +63,40 @@ The rows group the actual open portions of SF-014, not extra tasks or a competin
 | Repeated defects (R10, AC07) | Record one real scoped defect via existing learning semantics and add a before/after regression to the affected component. Consider a Skill or policy change only if the actual cause warrants it. | Prevention measured by the same case; no silent knowledge, Skill or policy promotion. |
 | Read-only display (R11, AC08) | Reuse existing Workspace view and admitted contract; test one exact derived projection and explicit stale/unknown result before any additional field. | Keep one source of truth. No new dashboard, grant, source activation or fabricated status. |
 | Pilot and measured outcome (R12/R13, AC09) | Hold product execution until an exact reversible fixture scope and domain-owned binding are admitted at SF-110. Define denominators at SF-120 before comparing like-for-like results. | Avoid claiming that the OS harness operated AWM. No production action or cross-project write; unknown baselines stay unknown. |
+
+## SF-123 — Reconciliation against the measured reference candidate
+
+Snapshot `393aa5511fcc2e0003dfd23e370d17ae28180901`. Preserve the initial matrix and all checkboxes above. **Reference** means a verified bounded artifact or fixture, not end-to-end operational acceptance. **Partial** means named product or process coverage is missing. **Hold** names a blocking gate. These dispositions are evidence notes, not changes to the canonical task state.
+
+| Requirement | Current evidence compared with SF-014/015 | Remaining disposition |
+|---|---|---|
+| R01 | [Inventory and reuse map](architecture-inventory.md), SF-010–015 locate governed records, contracts, existing queue and product read interfaces before implementing narrow reference seams. | Reference inventory completed; no continuous live enrollment inventory. |
+| R02 | [Normative fit](normative-fit.md), SF-020–024: exact rules, effects/authority split, proposed AES text not adopted. | Reference verified; actual amendment/adoption and unknown AM4 approval not inferred. |
+| R03 | SF-021–022 and SF-085 `30639bfa`: stock deterministic candidate chosen with scoped authority; unknown and unavailable alternatives hold. | Reference only; no real A1/H1 dispatcher. |
+| R04 | SF-030–034 `c491e6d9`: existing contract declaration, pure exact selection and one stock CAP-004 readback across four regimes. | Reference only; CAP-004 remains Incubating/Provisional, no new registry. |
+| R05 | [Policy boundary](policy-boundary.md), SF-040–045 `418a62d2`: exact policy/gate, expiry, denial, stale/conflict and no exception activation. | Reference only; issuer and actual live authority remain external. |
+| R06 | [Serial lane](serial-lane.md), SF-050–058 `97449b89`: strict predecessor, one exclusive fixture claim, exact checkpoint and read-only fresh process. | Partial: no actual persistent scheduler, coordinated primary/reserve fence or real host failover. |
+| R07 | [Evidence/quality](evidence-closure.md), SF-060–065 `1374c449`: exact revisions, missing/failure/expiry holds, independent review, inactive Git audit/no cleanup. | Reference only; actual R14 checks separately HOLD. |
+| R08 | [Context map](context-inventory.md), SF-070–075 `094dd216`: pinned scope, precedence and effective sources, one rehydrated 2,565-byte fixture with five point reads. | Reference only; source enrollment and real operator adoption unknown. |
+| R09 | [Resource inventory](resource-inventory.md), SF-080–085 `30639bfa`: small actual local measured operation, limit checkpoint and no unauthorized fallback. | Reference only; real costs/tokens/platform quotas/provider changes unmeasured. |
+| R10 | [Learning record](learning-evidence.md), SF-090–095 `c39f529a`: attributed sanitized observation and repeated interrupted-reader regression, no Skill promotion. | Reference prevention proof; original internal transport cause and actual recurrence rate unknown. |
+| R11 | [Workspace boundary](workspace-boundary.md), SF-100–104 `6642661f`: versioned snapshot/metrics/unknown, three exact isolated consumer checks. | Partial: deployed product interface, supported write ingress and genuine adapter compatibility not admitted. |
+| R12 | [Pilot scope](awm-pilot-boundary.md) and [draft statement](pilot-conformance-statement.md), SF-110–117 `7640f389`: actual contained OS receipt and distinct admitted neutral product fixture evidence. | Hold real pilot: six product families and operational source/contract/task-result binding not established. |
+| R13 | [Measured versus unknown](metrics-method.md), SF-111/116/120/121 `c4c2890b`: same 1/1 fictional denominator, historical/operator/token rates unknown. | Partial reference measurement; real thresholds not evaluated. |
+| R14 | SF-122 `393aa551`: actual stock 1,496, 110/110 feature cases, full local HOLD; reference reviews and mirrored pins are not all acceptance. | Hold: exact hosted/full regression, independent final acceptance, authority and canonical deployment/closure separate. |
+| R15 | SF-003 and SF-054–058: one ordered executor with reviewed snapshots; cross-review is not independent authorization; no claimed shared scheduler. | Reference process verified; preserve serial method, real canonical enrollment not established. |
+
+| Acceptance criterion | Current disposition |
+|---|---|
+| AC01 | Reference verified: existing components/contract/adapter reused; no competing registry. |
+| AC02 | Reference verified: exact actual stock deterministic fixture with no LLM and explicit hold on absence/conflicts. |
+| AC03 | Reference verified: denied/unknown/expired policies do not produce effects; no real issuer claim. |
+| AC04 | Reference verified: strict prefix and one retained same-attempt claim, read-only fresh-process checks; live queue remains HOLD. |
+| AC05 | Reference verified: small exact context, stale/hint rejection and no repeated briefing in fresh fixture. |
+| AC06 | Reference verified: permitted software proceeds without a model; absence or resource limit holds; no model substitution. |
+| AC07 | Reference verified: actual observation separated from synthetic repeated cause/control tests; no automatic promotion. |
+| AC08 | Partial: isolated projections match pinned fixture source; existing Workspace consumer protects dated/unknown data and rejects unrelated schemas; new product endpoint/adapter not integrated. |
+| AC09 | Partial fixture only: one OS no-LLM readback, separate four existing AWM availability tests, duplicate/restart/negative fixtures. Real pilot and six families HOLD. |
+| AC10 | Reference closure negatives verified; actual final acceptance, stock hosted result, canonical closure and operational criteria HOLD. |
+
+For final progression, retain documented stock validation and current roadmap/approval gates. Never treat a touched documentation or scoped review as a closed canonical item, active capability or permission.
