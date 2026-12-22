@@ -13,3 +13,17 @@ R09 / AC06, exact reference snapshot `094dd21600341a4b6d68ad8ca27a2d9f075ae547`.
 | H1 human decision | Existing exact owner/authorized decision, independently recorded within the role and scope required by the controlling source. | Availability of a person is not standing approval. If governance requires a decision, checkpoint and await it. |
 
 Measure separately: local process elapsed and approved invocation counts, model service token/cost only when directly evidenced, hosting/CI time as its own domain, remote access ceilings, and session/platform quotas. Do not infer unknowns or savings from fewer bytes, less elapsed time or infrastructure access. Follow SF-081 for the selection mapping; this inventory changes neither settings nor authority.
+
+## SF-081 — Selection rules mapped to existing controls
+
+This table applies [existing method and fallback guidance](normative-fit.md) within [Accepted RFC-0005](../../../rfc/RFC-0005-governed-execution-workflow-model-v1.0.0.md), [the approved engineering-quality decision](../../../governance/decisions/DECISION-2026-08-08-ENGINEERING-QUALITY-REFACTORING-GATES.md) and the approved operator scope for this feature. It is a reference mapping, not adoption of the proposed AES text, a budget/controller rollout or permission to execute.
+
+| Decision dimension | Bounded disposition |
+|---|---|
+| Authority | Denied or unknown holds before any evaluation; a reserved human decision enters waiting, not a different tool. The caller must separately establish existing admission. |
+| Complexity and quality | S0/S1 if exact existing software satisfies the required operation and validation, even if the work first looked ambiguous. Proven software absence and remaining real judgment are necessary before considering A1. Unknown software/quality is not proven absence. |
+| Availability and isolation | Use the independently admissible available software in its own scope. Unavailable or uncertain approved software is a checkpoint condition, not a reason to swap executor or use another host. No blind retries on uncertain effects. |
+| Cost and limits | Apply the known per-resource bounds only; an unmeasured cost/limit is unknown, not zero. Unknown model cost never blocks independent deterministic work with adequate known resources; it never justifies a model switch. For the fictional model candidate, missing budget evidence holds. |
+| Unchanged intellectual executor | When A1 is eligible in this fixture, it is a bounded draft under the exact same independently held model/effort and scoped validation. Availability, skill advice or a lower price cannot approve changing any setting. |
+
+The [decision-table fixture](../../../../reference/python/tests/test_script_first_resource_policy.py) verifies the policy ordering in memory. Its model token is fictional; it does not contact a provider, hand off a decision, change a production rule or compare real resource prices.
