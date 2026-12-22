@@ -15,3 +15,16 @@ Method for [R13/R14](spec.md); not a result or target adoption. For each compari
 | Supporting time/calls/cost | Monotonic elapsed of the same operation boundary, actual tool/model call counts, available cost in original unit/currency; one row per exact regime/observation. | Local/hosted/remote-control/agent/platform scopes measured separately. Missing cost, logs or quota telemetry is null/unknown; small one-shot samples are not optimization claims. |
 
 The R13 thresholds (`>=95%`, zero adverse counts, `>=90%` and `>=80%` reductions) remain hypotheses assessed only on matching evidence and valid denominators. Synthetic [pilot comparison](awm-pilot-boundary.md) has different scope from a live ownership, SLA or commercial measurement. No operational/KPI collection or lifecycle state changes here.
+
+## SF-121 — Comparison with proposed R13 thresholds
+
+| Proposed target | Known evidence | Disposition at `12394c5887e41ecfc021d7c3e825a5e09ae4eb80` |
+|---|---|---|
+| At least 95% eligible operations deterministic without LLM | [Exact matched synthetic receipt](awm-pilot-boundary.md): 1/1 in each of four baseline and model-unavailable regimes; these repeat one scripted operation, not four distinct business operations or a representative workload. | Observed for that fixture only. Actual eligible cohort and coverage unknown; operational target **not evaluated**. |
+| Zero recurring covered defects | SF-090–095 reproduced the watcher uncertainty and verified a local deterministic check, not a deployed prevention. | Real recurrence window and detector coverage absent, **unknown**. |
+| Zero unjustified stops / needless approval requests | Scoped local gates stopped on expected unknown, mismatched or reserved conditions. They prove no real adjudication ledger or organization-wide request population. | Operational counts **unknown**, not measured zeros. |
+| Zero closures without evidence / policy violations | SF-061–065, SF-081–085 and SF-115 verified held, failed and duplicate fixtures did not create successful effects. An in-memory positive closure is not an actual canonical closure. | Operational audited population **unknown**, not inferred attained. |
+| At least 90% reduction in owner re-explanations | SF-075 and SF-115 synthetic resume loaded only exact pinned context and did not ask the owner inside those fixture processes. | No same-scope historical or actual follow-up owner dataset; reduction **unknown**. |
+| At least 80% reduction in routine LLM tokens | Selected fixture made zero provider calls. No valid comparable token telemetry or provider/platform budget is present. | Token reduction **unknown**. Byte savings, faster runs and model count cannot substitute. |
+
+Result cannot close R13 organization-wide, R12 actual pilot, or final R14. Proceed with isolated regression/traceability only; reevaluate targets after a separately authorized real cohort produces independently held measurements.
