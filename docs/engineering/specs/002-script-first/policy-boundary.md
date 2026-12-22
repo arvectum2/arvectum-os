@@ -14,3 +14,14 @@ Pinned Arvectum OS source baseline `2723d7e9c3cdaba9e590e1ea10e9d7a64c5045ee`. A
 | [WSF-07B Product Contract](../../../contracts/WSF-07B-INTERNAL-PROCUREMENT-REFERENCE-PROVISIONAL-v0.7.0.md) 0.7.0 — Provisional exact publication and separate activation conditions | Tender Agent owns source, Company admits record scope, OS enforces, Workspace displays | Exact read-only reference only; no broad product access, hidden state dependency, shared grant or activation from the contract document itself. |
 
 A lower layer may narrow but may not expand higher-level authority. Any exception must identify the exact superior decision, affected subject/action/environment and effective limit. If there is no verified valid governing exception, preserve the narrower refusal; no Company decision or other project's state was checked here.
+
+## Classify clauses, not documents or permissions (SF-041)
+
+| Policy class | Concrete OS example | What the result permits |
+|---|---|---|
+| Machine-checkable | Compare exact Product Contract or decision Version Identity and current UTC against an explicit effective window. Existing SF-032/033 fixtures show malformed, wrong and stale inputs fail. | A typed match/deny/unknown observation. No selection or admission if a needed input or controlling source is unverified. |
+| Executable | `evaluate_required_gates` applies existing exact execution/workflow/operation/material and gate identity rules to refuse missing or denied evidence. | Refuse or report a bounded precondition result under the current gate; not authority to mint approvals, expand scope or perform an effect. |
+| Interpretive | Determine whether a proposed transition changes architecture across products or only applies an existing bounded implementation rule (SF-020). | Produce source-linked reasoning and uncertainty for competent review. A script or AI can prepare evidence; it cannot silently choose an authority to resolve a consequential conflict. |
+| Human decision | Binding adoption of SF-023's AES wording, an organization-level delegation, a protected normative change or a decision expressly reserved by the governing policy. | Wait for the named authorized decision and its exact scope/ref. Record outcome separately; no self-approval inferred from code or test result. |
+
+A single source may contain several classes: a decision requires a human; verifying its exact approved version and expiry is machine-checkable; an existing runtime gate can enforce a resulting refusal. Preserve those roles. Missing, expired, contradictory or uninterpretable governing authority stays HOLD/REVIEW, including when an apparently compatible tool is available.
