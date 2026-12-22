@@ -1,6 +1,6 @@
 """Exact reference evidence view, not a closure, approval or storage mechanism."""
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 import re
 from typing import ClassVar
@@ -8,7 +8,7 @@ from typing import ClassVar
 from .canonical import AuthorityMode, CanonicalRecord
 from .event_provenance import ReconstructionManifest
 from .execution import GovernedVersionPin
-from .governed_execution import GovernedExecutionContext
+from .governed_execution import GovernedExecutionContext, GovernedExecutionLifecycle
 from .serial_task_reference import identity_token
 from .identity import Identity
 from .security import OrganizationScope
@@ -146,3 +146,124 @@ def project_reference_closure_evidence(
         source, revision["commit"], revision["tree"], execution_pin,
         organization, execution.material_inputs, tuple(entries),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceEvidenceHold:
+    """Independently supplied fictional candidate, technical requirements and window.
+
+    The caller is responsible for the provenance of this hold. Its fields are
+    not a source lookup, digest measurement, independent review or permission.
+    """
+    source_revision: CanonicalRecord
+    execution: GovernedExecutionContext
+    manifest: ReconstructionManifest
+    required_artifacts: tuple[tuple[str, str], ...]
+    required_tests: tuple[str, ...]
+    technical_records: tuple[CanonicalRecord, ...]
+    not_before: datetime
+    expires_at: datetime
+
+
+class ReferenceEvidenceGate(str, Enum):
+    EVIDENCE_COMPLETE = "EVIDENCE_COMPLETE"
+    HOLD_INVALID = "HOLD_INVALID"
+    HOLD_CANDIDATE = "HOLD_CANDIDATE"
+    HOLD_MISSING = "HOLD_MISSING"
+    HOLD_STALE = "HOLD_STALE"
+    HOLD_FAILED = "HOLD_FAILED"
+    HOLD_UNVERIFIED = "HOLD_UNVERIFIED"
+
+
+def _is_utc(value) -> bool:
+    return type(value) is datetime and value.utcoffset() == timedelta(0)
+
+
+def _is_evidence_name(value) -> bool:
+    return type(value) is str and re.fullmatch(r"[a-zA-Z0-9_.-]{1,80}", value) is not None
+
+
+def _effective_at(record: CanonicalRecord, at: datetime) -> bool:
+    return (record.effective_from is None or record.effective_from <= at) and (
+        record.effective_until is None or at < record.effective_until
+    )
+
+
+def evaluate_reference_evidence_gate(
+    *, source_revision: CanonicalRecord, execution: GovernedExecutionContext,
+    manifest: ReconstructionManifest, facts: tuple[CanonicalRecord, ...],
+    held: ReferenceEvidenceHold, evaluated_at: datetime,
+) -> ReferenceEvidenceGate:
+    """Check technical evidence for this exact held fiction, without closing work."""
+    gate = ReferenceEvidenceGate
+    if (
+        type(held) is not ReferenceEvidenceHold
+        or not all(_is_utc(t) for t in (held.not_before, held.expires_at, evaluated_at))
+        or held.not_before >= held.expires_at
+        or type(held.required_artifacts) is not tuple or not held.required_artifacts
+        or type(held.required_tests) is not tuple or not held.required_tests
+        or not all(
+            type(item) is tuple and len(item) == 2 and _is_evidence_name(item[0])
+            and type(item[1]) is str and re.fullmatch(r"[0-9a-f]{64}", item[1])
+            for item in held.required_artifacts
+        )
+        or type(held.technical_records) is not tuple
+        or len(held.technical_records) != len(held.required_artifacts) + len(held.required_tests)
+        or not all(type(record) is CanonicalRecord for record in held.technical_records)
+        or len({record.version_id for record in held.technical_records}) != len(held.technical_records)
+        or not all(_is_evidence_name(name) for name in held.required_tests)
+        or len(dict(held.required_artifacts)) != len(held.required_artifacts)
+        or len(set(held.required_tests)) != len(held.required_tests)
+    ):
+        return gate.HOLD_INVALID
+    if not held.not_before <= evaluated_at < held.expires_at:
+        return gate.HOLD_STALE
+    if (
+        type(source_revision) is not CanonicalRecord or type(execution) is not GovernedExecutionContext
+        or type(manifest) is not ReconstructionManifest
+        or source_revision != held.source_revision or execution != held.execution or manifest != held.manifest
+        or execution.lifecycle is not GovernedExecutionLifecycle.SUCCEEDED or not execution.gates_satisfied
+    ):
+        return gate.HOLD_CANDIDATE
+    if (
+        not source_revision.created_at <= execution.record.created_at <= evaluated_at
+        or not _effective_at(source_revision, evaluated_at) or not _effective_at(execution.record, evaluated_at)
+    ):
+        return gate.HOLD_STALE
+    try:
+        view = project_reference_closure_evidence(
+            source_revision=source_revision, execution=execution, manifest=manifest, facts=facts,
+        )
+    except (ValueError, TypeError):
+        return gate.HOLD_INVALID
+    artifacts = {}
+    tests = {}
+    review_denied = False
+    technical_records = {}
+    for entry, record in zip(view.entries, facts):
+        if (
+            not max(held.not_before, execution.record.created_at) <= entry.recorded_at <= evaluated_at
+            or not _effective_at(record, evaluated_at)
+        ):
+            return gate.HOLD_STALE
+        if entry.kind is not ReferenceEvidenceKind.REVIEW:
+            technical_records[record.version_id] = record
+        if entry.kind is ReferenceEvidenceKind.ARTIFACT:
+            artifacts[entry.name] = entry.sha256
+        elif entry.kind is ReferenceEvidenceKind.TEST:
+            tests[entry.name] = entry.outcome
+        elif entry.outcome == "DENY":
+            review_denied = True
+    if review_denied or "FAIL" in tests.values():
+        return gate.HOLD_FAILED
+    required_artifacts = dict(held.required_artifacts)
+    if not required_artifacts.keys() <= artifacts.keys() or not set(held.required_tests) <= tests.keys():
+        return gate.HOLD_MISSING
+    if technical_records != {record.version_id: record for record in held.technical_records} or any(
+        artifacts[name] != digest for name, digest in required_artifacts.items()
+    ) or any(
+        status != "PASS" for status in tests.values()
+    ):
+        return gate.HOLD_UNVERIFIED
+    # A pending, absent or positive review never creates a permission here.
+    return gate.EVIDENCE_COMPLETE
