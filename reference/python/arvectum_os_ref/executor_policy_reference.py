@@ -2,14 +2,17 @@
 
 The caller supplies parsed data from the independently pinned source, never
 untrusted policy text as authority. This module loads no file, delegates nothing,
-does not handle actual exceptions, and cannot admit individual operations.
+never applies an exception, and cannot admit individual operations.
 """
 from __future__ import annotations
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+from enum import Enum
 import re
 from typing import ClassVar, TYPE_CHECKING
 
+from .execution import GovernedVersionPin
+from .identity import Identity
 from .security import OrganizationScope
 
 if TYPE_CHECKING:
@@ -164,3 +167,79 @@ def preflight_executor_fixture(
     ):
         return FixtureSelection(FixtureSelectionState.HOLD)
     return select_reference_fixture(candidates, request=request, held=held_review, now=now)
+
+class ExceptionReviewState(str, Enum):
+    HOLD = "HOLD"
+    REVIEW_REQUIRED = "REVIEW_REQUIRED"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ExecutorExceptionProposal:
+    """Bounded exception proposal, distinct from approval and from the policy view."""
+
+    policy_source: ExecutorPolicySource
+    scope: ExecutorFixtureScope
+    authority_ref: GovernedVersionPin
+    rationale: str
+    effective_from: datetime
+    expires_at: datetime
+    escalation_role: Identity
+
+
+@dataclass(frozen=True, slots=True)
+class ExceptionReview:
+    state: ExceptionReviewState
+    reason: str
+    escalation_role: Identity | None = None
+
+
+def _canonical_utc(value: datetime) -> bool:
+    return type(value) is datetime and value.tzinfo is timezone.utc
+
+
+def inspect_executor_exception(
+    proposal: ExecutorExceptionProposal | None,
+    *,
+    policy: ExecutorPolicyProjection,
+    independently_held_authority: GovernedVersionPin | None,
+    now: datetime,
+) -> ExceptionReview:
+    """Screen for human review only. Even a current match is never approval."""
+    if type(proposal) is not ExecutorExceptionProposal:
+        return ExceptionReview(ExceptionReviewState.HOLD, "missing-exception")
+    if (
+        type(policy) is not ExecutorPolicyProjection
+        or type(policy.source) is not ExecutorPolicySource
+        or type(policy.scope) is not ExecutorFixtureScope
+        or type(proposal.policy_source) is not ExecutorPolicySource
+        or type(proposal.scope) is not ExecutorFixtureScope
+        or proposal.policy_source != policy.source
+        or proposal.scope != policy.scope
+        or policy.fail_closed_mode != "REVIEW"
+        or policy.exception_refs != ()
+    ):
+        return ExceptionReview(ExceptionReviewState.HOLD, "source-or-scope-mismatch")
+    if (
+        type(independently_held_authority) is not GovernedVersionPin
+        or type(proposal.authority_ref) is not GovernedVersionPin
+        or independently_held_authority != proposal.authority_ref
+        or proposal.authority_ref.subject_id.scope != policy.scope.organization.organization_id.value
+    ):
+        return ExceptionReview(ExceptionReviewState.HOLD, "authority-unverified")
+    if not (
+        _canonical_utc(now) and _canonical_utc(proposal.effective_from)
+        and _canonical_utc(proposal.expires_at)
+        and proposal.effective_from <= now < proposal.expires_at
+    ):
+        return ExceptionReview(ExceptionReviewState.HOLD, "exception-outside-effective-window")
+    if (
+        type(proposal.rationale) is not str or not proposal.rationale.strip()
+        or not proposal.rationale.isprintable() or len(proposal.rationale) > 240
+        or type(proposal.escalation_role) is not Identity
+        or proposal.escalation_role.namespace != "governance-role"
+        or proposal.escalation_role.scope != policy.scope.organization.organization_id.value
+    ):
+        return ExceptionReview(ExceptionReviewState.HOLD, "rationale-or-review-role-unresolved")
+    return ExceptionReview(
+        ExceptionReviewState.REVIEW_REQUIRED, "separate-authorized-decision-required", proposal.escalation_role,
+    )

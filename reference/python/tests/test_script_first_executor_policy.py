@@ -1,13 +1,15 @@
 """SF-042: v2 policy projection stays descriptive and fails closed."""
 from copy import deepcopy
 from dataclasses import FrozenInstanceError, replace
-from datetime import date
+from datetime import date, timedelta
 import unittest
 
 from arvectum_os_ref.executor_policy_reference import (
-    ExecutorFixtureScope, ExecutorPolicyProjectionError, ExecutorPolicySource,
-    preflight_executor_fixture, project_executor_policy_v2,
+    ExceptionReviewState, ExecutorExceptionProposal, ExecutorFixtureScope,
+    ExecutorPolicyProjectionError, ExecutorPolicySource,
+    inspect_executor_exception, preflight_executor_fixture, project_executor_policy_v2,
 )
+from arvectum_os_ref.execution import GovernedVersionPin
 from arvectum_os_ref.governed_execution import GovernedGateKind
 from arvectum_os_ref.identity import Identity
 from arvectum_os_ref.reference_fixture_selection import FixtureSelectionState
@@ -149,3 +151,64 @@ class ExecutorFixturePreflightTests(unittest.TestCase):
         ):
             with self.subTest(args=tuple(args)):
                 self.assertEqual(self.preflight(**args).state, FixtureSelectionState.HOLD)
+
+class ExecutorExceptionEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.org = OrganizationScope(Identity("organization", "fictional-policy", "platform"))
+        self.scope = ExecutorFixtureScope(organization=self.org, operation_name="fictional.inspect")
+        self.source = ExecutorPolicySource(revision="a" * 40, sha256="1" * 64)
+        self.policy = project_executor_policy_v2(
+            policy_source_fixture(), source=self.source, scope=self.scope,
+        )
+        self.authority = GovernedVersionPin(
+            Identity("decision", "fictional-exception-review", "fictional-policy"),
+            Identity("decision-version", "fictional-exception-review-v1", "fictional-policy"),
+            "example.fixture-exception-basis", "fictional/local-scope",
+        )
+        self.proposal = ExecutorExceptionProposal(
+            policy_source=self.source, scope=self.scope, authority_ref=self.authority,
+            rationale="Fictional review case, no execution authority.",
+            effective_from=NOW - timedelta(seconds=1), expires_at=NOW + timedelta(seconds=1),
+            escalation_role=Identity("governance-role", "fictional-authorized-reviewer", "fictional-policy"),
+        )
+
+    def inspect(self, proposal, **overrides):
+        args = dict(policy=self.policy, independently_held_authority=self.authority, now=NOW)
+        args.update(overrides)
+        return inspect_executor_exception(proposal, **args)
+
+    def test_valid_current_exception_only_requests_review(self):
+        result = self.inspect(self.proposal)
+        self.assertEqual(result.state, ExceptionReviewState.REVIEW_REQUIRED)
+        self.assertEqual(result.escalation_role, self.proposal.escalation_role)
+        self.assertFalse(hasattr(result, "permission"))
+        self.assertEqual(self.policy.exception_refs, ())
+
+    def test_missing_future_or_expired_exception_holds(self):
+        for candidate, overrides, why in (
+            (None, {}, "missing-exception"),
+            (self.proposal, {"now": self.proposal.expires_at}, "exception-outside-effective-window"),
+            (self.proposal, {"now": self.proposal.effective_from - timedelta(seconds=1)},
+             "exception-outside-effective-window"),
+            (self.proposal, {"now": NOW.replace(tzinfo=None)}, "exception-outside-effective-window"),
+        ):
+            with self.subTest(reason=why):
+                result = self.inspect(candidate, **overrides)
+                self.assertEqual(result.state, ExceptionReviewState.HOLD)
+                self.assertEqual(result.reason, why)
+
+    def test_unverified_authority_mismatched_scope_or_role_holds(self):
+        wrong_pin = replace(self.authority, version_id=Identity(
+            "decision-version", "fictional-other-v2", "fictional-policy",
+        ))
+        for candidate, overrides in (
+            (self.proposal, {"independently_held_authority": None}),
+            (self.proposal, {"independently_held_authority": wrong_pin}),
+            (replace(self.proposal, scope=replace(self.scope, operation_name="other")), {}),
+            (replace(self.proposal, rationale=" "), {}),
+            (replace(self.proposal, escalation_role=Identity("governance-role", "reviewer", "other")), {}),
+        ):
+            with self.subTest(candidate=candidate):
+                result = self.inspect(candidate, **overrides)
+                self.assertEqual(result.state, ExceptionReviewState.HOLD)
+                self.assertIsNone(result.escalation_role)
