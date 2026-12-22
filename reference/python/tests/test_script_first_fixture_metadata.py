@@ -4,7 +4,13 @@ from datetime import datetime, timezone
 import unittest
 
 from arvectum_os_ref.identity import Identity
-from arvectum_os_ref.product_contract import ReferenceFixtureMethod
+from arvectum_os_ref.governed_execution import GovernedGateKind
+from arvectum_os_ref.product_contract import (
+    ProductContractDependencyError,
+    ProductContractOperationError,
+    ProductContractSecurityBoundaryError,
+    ReferenceFixtureMethod,
+)
 from arvectum_os_ref.product_contract_declaration import validate_product_contract_declaration
 from arvectum_os_ref.security import ActorContext, OrganizationScope, Principal
 from arvectum_os_ref.workflow import OperationSideEffectClass
@@ -45,18 +51,25 @@ class ReferenceFixtureMetadataTests(unittest.TestCase):
         self.assertIsNone(result.operations[0].reference_fixture_method)
         self.assertEqual(result.operations[0].required_gates, self.operation.required_gates)
 
-    def test_new_synthetic_version_carries_only_descriptive_metadata(self):
+    def _fixture_contract(self, metadata=None):
         record = replace(
             self.original.record,
             version_id=Identity(
                 "product-contract-version", "fixture-only-script-first-v1", "fictional-fixture"
             ),
         )
-        contract = replace(
+        return replace(
             self.original, record=record,
-            operations=(replace(self.operation, reference_fixture_method=self.metadata),),
+            operations=(replace(
+                self.operation, reference_fixture_method=self.metadata if metadata is None else metadata,
+            ),),
         )
-        result = validate_product_contract_declaration(contract=contract)
+
+    def test_new_synthetic_version_carries_only_descriptive_metadata(self):
+        contract = self._fixture_contract()
+        result = validate_product_contract_declaration(
+            contract=contract, expected_fixture_contract=contract.version_pin,
+        )
         declared = result.operations[0]
         self.assertNotEqual(result.product_contract, self.original.version_pin)
         self.assertEqual(result.product_contract, contract.version_pin)
@@ -75,3 +88,68 @@ class ReferenceFixtureMetadataTests(unittest.TestCase):
                     side_effect_classes=(OperationSideEffectClass.EXTERNAL_MUTATION,))
         with self.assertRaisesRegex(ValueError, "immutable text tuples"):
             replace(self.metadata, input_schemas=["fictional-mutable"])
+
+    def test_fixture_requires_held_exact_version_and_one_operation(self):
+        contract = self._fixture_contract()
+        for pin in (None, self.original.version_pin):
+            with self.subTest(pin=pin):
+                with self.assertRaisesRegex(ProductContractOperationError, "exact held Product Contract Version"):
+                    validate_product_contract_declaration(contract=contract, expected_fixture_contract=pin)
+        with self.assertRaisesRegex(ProductContractOperationError, "one exact reference fixture"):
+            validate_product_contract_declaration(
+                contract=self.original, expected_fixture_contract=self.original.version_pin,
+            )
+        with self.assertRaisesRegex(ValueError, "operation names must be unique"):
+            replace(contract, operations=contract.operations * 2)
+
+    def test_invalid_reference_field_values_fail_closed(self):
+        cases = {
+            "no purpose": ({"purpose": " "}, "purpose"),
+            "control in purpose": ({"purpose": "audit\nview"}, "purpose"),
+            "AI method": ({"method_class": "A1"}, "method or environment"),
+            "production scope": ({"environment": "production"}, "method or environment"),
+            "duplicate argument": ({"input_schemas": ("os-ref.reconstruction-manifest/1",) * 2}, "schemas"),
+            "unknown output": ({"output_schema": "os-ref.audit-reconstruction-view/2"}, "schemas"),
+            "unknown result": ({"result_schema": "missing/1"}, "schemas"),
+            "zero timeout": ({"timeout_ms": 0}, "timeout"),
+            "unbounded timeout": ({"timeout_ms": 1001}, "timeout"),
+            "fallback retry": ({"retry_policy": "retry-on-other-provider"}, "timeout"),
+            "side effect disguised": ({"idempotency": "replay"}, "timeout"),
+            "arbitrary program": ({"implementation_ref": "arbitrary:program"}, "references"),
+            "missing test": ({"test_refs": ()}, "references"),
+            "unrelated test": ({"test_refs": ("unrelated",)}, "references"),
+        }
+        for label, (kwargs, reason) in cases.items():
+            with self.subTest(case=label):
+                contract = self._fixture_contract(replace(self.metadata, **kwargs))
+                with self.assertRaisesRegex(ProductContractOperationError, reason):
+                    validate_product_contract_declaration(
+                        contract=contract, expected_fixture_contract=contract.version_pin,
+                    )
+        with self.assertRaisesRegex(ValueError, "integer"):
+            replace(self.metadata, timeout_ms=True)
+
+    def test_dependency_version_operation_and_required_gates_must_match(self):
+        contract = self._fixture_contract()
+        dep, = contract.dependencies
+        op, = contract.operations
+        with self.assertRaisesRegex(ProductContractDependencyError, "version"):
+            validate_product_contract_declaration(
+                contract=replace(contract, dependencies=(replace(dep, contract_version="99.0.0"),)),
+                expected_fixture_contract=contract.version_pin,
+            )
+        foreign = "fixture.non-catalog-operation"
+        with self.assertRaisesRegex(ProductContractOperationError, "exact CAP-004 declaration"):
+            validate_product_contract_declaration(
+                contract=replace(contract,
+                                 dependencies=(replace(dep, allowed_operations=(foreign,)),),
+                                 operations=(replace(op, operation_name=foreign),)),
+                expected_fixture_contract=contract.version_pin,
+            )
+        with self.assertRaisesRegex(ProductContractSecurityBoundaryError, "Authorization and DataGovernance"):
+            validate_product_contract_declaration(
+                contract=replace(contract, operations=(replace(
+                    op, required_gates=(GovernedGateKind.AUTHORIZATION,),
+                ),)),
+                expected_fixture_contract=contract.version_pin,
+            )

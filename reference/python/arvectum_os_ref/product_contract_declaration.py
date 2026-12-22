@@ -321,9 +321,67 @@ def _validate_operation_security_and_access(contract: ProductContract) -> None:
             _require_text(access.failure_behavior, label="canonical access failure_behavior")
 
 
+def _validate_reference_fixture_method(
+    contract: ProductContract, expected_contract: GovernedVersionPin | None,
+) -> None:
+    """Validate the one bounded shape; neither pin nor match is permission."""
+    annotated = tuple(
+        (op, op.reference_fixture_method)
+        for op in contract.operations if op.reference_fixture_method is not None
+    )
+    if not annotated and expected_contract is None:
+        return
+    if type(expected_contract) is not GovernedVersionPin or expected_contract != contract.version_pin:
+        raise ProductContractOperationError("reference fixture requires the exact held Product Contract Version")
+    if len(annotated) != 1:
+        raise ProductContractOperationError("one exact reference fixture operation is required")
+
+    # Existing CAP-004 identity and contract version, not a second registry.
+    from .product_capability_consumption import (
+        CAP_004_AUDIT_RECONSTRUCTION, CAPABILITY_CONTRACT_VERSION, OP_RECONSTRUCT_EXECUTION,
+    )
+
+    operation, method = annotated[0]
+    if (operation.dependency_id, operation.operation_name) != (
+        CAP_004_AUDIT_RECONSTRUCTION, OP_RECONSTRUCT_EXECUTION,
+    ):
+        raise ProductContractOperationError("reference fixture operation must use the exact CAP-004 declaration")
+    if not any(
+        dependency.dependency_id == operation.dependency_id
+        and dependency.contract_version == CAPABILITY_CONTRACT_VERSION
+        for dependency in contract.dependencies
+    ):
+        raise ProductContractDependencyError("reference fixture CAP-004 version is not supported")
+    if type(method) is not ReferenceFixtureMethod or not (
+        operation.side_effect_classes == (OperationSideEffectClass.READ_ONLY,)
+        and not operation.canonical_accesses
+        and _REQUIRED_GOVERNED_DATA_GATES.issubset(operation.required_gates)
+    ):
+        raise ProductContractSecurityBoundaryError("reference fixture must preserve derived read-only scope and gates")
+
+    if not method.purpose.strip() or not method.purpose.isprintable() or len(method.purpose) > 160:
+        raise ProductContractOperationError("reference fixture purpose must be explicit and bounded")
+    if method.method_class != "S1" or method.environment != "reference-python-local-fixture":
+        raise ProductContractOperationError("reference fixture method or environment is outside the bounded profile")
+    if not (
+        method.input_schemas == ("os-ref.reconstruction-manifest/1", "os-ref.organization-scope/1")
+        and method.output_schema == "os-ref.audit-reconstruction-view/1"
+        and method.result_schema == "os-ref.audit-reconstruction-fixture-result/1"
+    ):
+        raise ProductContractOperationError("reference fixture input, output and result schemas must match exactly")
+    if not (1 <= method.timeout_ms <= 1000 and method.retry_policy == "never" and method.idempotency == "pure-read"):
+        raise ProductContractOperationError("reference fixture timeout, retry and idempotency must stay bounded")
+    if not (
+        method.implementation_ref == "arvectum_os_ref.audit_reconstruction_support:reconstruct_audit_view"
+        and method.test_refs == ("test_p3_06_audit_reconstruction_support",)
+    ):
+        raise ProductContractOperationError("reference fixture implementation and stock test references must match exactly")
+
+
 def validate_product_contract_declaration(
     *,
     contract: ProductContract,
+    expected_fixture_contract: GovernedVersionPin | None = None,
     boundary_mechanisms: tuple[ProductBoundaryMechanism, ...] = (
         ProductBoundaryMechanism.DECLARED_PLATFORM_CONTRACT,
     ),
@@ -341,6 +399,8 @@ def validate_product_contract_declaration(
     Product Contract boundary without exposing a new direct canonical read. Empty
     ``canonical_accesses`` therefore means no direct canonical access is declared;
     it does not grant source access or bypass the owning capability's runtime checks.
+    Fixture descriptors additionally require an exact held Version and the one
+    supported reference shape; the optional argument does not prove approval.
     """
 
     if not isinstance(contract, ProductContract):
@@ -353,6 +413,7 @@ def validate_product_contract_declaration(
     _validate_boundary_mechanisms(boundary_mechanisms)
     _validate_dependency_operation_graph(contract)
     _validate_operation_security_and_access(contract)
+    _validate_reference_fixture_method(contract, expected_fixture_contract)
 
     _require_text(contract.bounded_scope, label="Product Contract bounded scope")
     if not contract.compatibility_assumptions:
