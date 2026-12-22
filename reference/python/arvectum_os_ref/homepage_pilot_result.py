@@ -30,6 +30,8 @@ class VisibleMainReceipt:
     expected_text: str
     completeness: str
     sha256: str
+    navigation_http: int | None = None
+    navigation_source: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,9 +90,14 @@ def _visible(item, held, target, started, finished):
         (text == "UNKNOWN" and completeness == "COMPLETE")):
         raise ValueError("invalid display assertion")
     render = "UNKNOWN" if text == "UNKNOWN" else "PAINTED" if completeness == "COMPLETE" else "PARTIAL"
+    code, source = item.navigation_http, item.navigation_source
+    if not ((code is None and source is None) or
+            (type(code) is int and 100 <= code <= 599 and source == "CHROMEDRIVER_COMMITTED_DOCUMENT")):
+        raise ValueError("navigation evidence is not a committed browser document")
     return {"source":"SELENIUM_VISIBLE_MAIN","expected_text":text,"render":render,
             "scope":"EXPECTED_MAIN_TEXT_ONLY","completeness":completeness,
-            "observed_utc":item.observed_utc,"receipt_sha256":item.sha256}
+            "observed_utc":item.observed_utc,"receipt_sha256":item.sha256,
+            "navigation_http":code,"navigation_source":source}
 
 
 def project_linked(row, target, started, finished):
