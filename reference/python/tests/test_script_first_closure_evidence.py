@@ -6,7 +6,7 @@ import unittest
 from arvectum_os_ref.event_provenance import ReconstructionManifest
 from arvectum_os_ref.execution import GovernedVersionPin
 from arvectum_os_ref.governed_execution import (
-    GovernedExecutionLifecycle, admit_ready_execution, transition_governed_execution,
+    GovernedExecutionLifecycle, GovernedExecutionLineage, admit_ready_execution, transition_governed_execution,
 )
 from arvectum_os_ref.reference_closure_evidence import (
     ClosureEvidenceError, ReferenceEvidenceGate, ReferenceEvidenceHold, ReferenceEvidenceKind,
@@ -16,21 +16,23 @@ from arvectum_os_ref.serial_task_reference import identity_token
 from test_script_first_fixture_selection import START, _id, fixture_contract, held_fixture_review
 
 
-def fictional_closure_evidence(*, completed=False):
+def fictional_closure_evidence(*, completed=False, material_inputs=(), include_lineage=False):
     record = fixture_contract().record
     source = replace(record, subject_id=_id("source-subject", "fictional-reference-source"),
                      version_id=_id("source-version", "fictional-reference-source-v1"),
                      semantic_type="example.script-first-source-revision",
                      authority_scope="reference-fixture/closure-evidence", schema_version="reference-closure-evidence/1",
                      lifecycle_status="Retained", payload=(("commit", "1" * 40), ("tree", "2" * 40)))
-    held = held_fixture_review(material_inputs=(source,))
+    held, created = held_fixture_review(material_inputs=(source, *material_inputs), with_created=True)
     work = held.execution
+    versions = [created, work]
     if completed:
         actor = held.request.access.actor
         work = admit_ready_execution(
             work, decisions=held.decisions, actor=actor, version_id=_id("execution-version", "technical-ready"),
             created_at=START + timedelta(seconds=3),
         )
+        versions.append(work)
         for lifecycle, seconds in ((GovernedExecutionLifecycle.RUNNING, 4),
                                    (GovernedExecutionLifecycle.SUCCEEDED, 5)):
             work = transition_governed_execution(
@@ -38,6 +40,7 @@ def fictional_closure_evidence(*, completed=False):
                 version_id=_id("execution-version", "technical-" + lifecycle.value),
                 created_at=START + timedelta(seconds=seconds),
             )
+            versions.append(work)
 
     def fact(kind, name, outcome, artifact_sha=None, actor=held.request.access.actor):
         fields = (
@@ -69,7 +72,8 @@ def fictional_closure_evidence(*, completed=False):
         causation_refs=(work.execution_version_id,), provenance_refs=(source.version_id, work.execution_version_id),
         product_contract=work.product_contract,
     )
-    return source, work, manifest, (artifact, test, review)
+    result = source, work, manifest, (artifact, test, review)
+    return (*result, GovernedExecutionLineage(tuple(versions))) if include_lineage else result
 
 
 class ReferenceClosureEvidenceTests(unittest.TestCase):
