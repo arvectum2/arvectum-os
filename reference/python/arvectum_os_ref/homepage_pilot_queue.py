@@ -16,6 +16,8 @@ import sqlite3
 import stat
 from typing import Callable
 
+from .homepage_pilot_result import LinkedHomepage, project_linked
+
 SCHEMA = "arvectum.pilot.public-homepage/1"
 DB = "homepage-pilot.sqlite3"
 APPLICATION_ID = 0x41575048
@@ -229,7 +231,7 @@ def _result_row(row, target, started, finished):
 
 def consume(
     root: Path, request: str, *, scope: Scope,
-    observer: Callable[[tuple[str, ...]], tuple[Observation, ...]] | None,
+    observer: Callable[[tuple[str, ...]], tuple[Observation | LinkedHomepage, ...]] | None,
     clock: Callable[[], datetime] = _now,
 ) -> Readback:
     """Durably claim once; do not replay work once dispatch might have occurred."""
@@ -249,15 +251,24 @@ def consume(
         finished = _stamp(clock())
         if (type(rows) is not tuple or len(rows) != len(scope.targets) or finished < started):
             raise ValueError("incomplete batch or reversed clock")
-        facts = [_result_row(row, target, started, finished)
-                 for target, row in zip(scope.targets, rows, strict=True)]
+        shapes = {type(row) for row in rows}
+        if shapes == {LinkedHomepage}:
+            facts = [project_linked(row, target, started, finished)
+                     for target, row in zip(scope.targets, rows, strict=True)]
+            schema = SCHEMA + ":linked-result/1"
+        elif shapes == {Observation}:
+            facts = [_result_row(row, target, started, finished)
+                     for target, row in zip(scope.targets, rows, strict=True)]
+            schema = SCHEMA + ":result"
+        else:
+            raise ValueError("mixed or unsupported result schema")
         transport_pins = {fact.get("transport_receipt_sha256") for fact in facts}
         if len(transport_pins) != 1 or (scope.admission_sha256 is not None and None in transport_pins):
             raise ValueError("incomplete or mixed receipt provenance")
         if len({fact["evidence_sha256"] for fact in facts}) != len(facts):
             raise ValueError("one evidence identity reused across different targets")
         envelope = {
-            "schema": SCHEMA + ":result",
+            "schema": schema,
             "request_id": request, "binding_sha256": sha256(binding).hexdigest(),
             "scope": _scope(scope), "started_utc": started, "finished_utc": finished,
             "observations": facts,
