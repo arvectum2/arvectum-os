@@ -4,12 +4,18 @@ The caller supplies parsed data from the independently pinned source, never
 untrusted policy text as authority. This module loads no file, delegates nothing,
 does not handle actual exceptions, and cannot admit individual operations.
 """
+from __future__ import annotations
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 import re
-from typing import ClassVar
+from typing import ClassVar, TYPE_CHECKING
 
 from .security import OrganizationScope
+
+if TYPE_CHECKING:
+    from .product_capability_consumption import CapabilityConsumptionRequest
+    from .product_contract import ProductContract
+    from .reference_fixture_selection import FixtureSelection, HeldFixtureReview
 
 
 _POLICY_PATH = ".agent/executor-policy.yaml"
@@ -125,3 +131,36 @@ def project_executor_policy_v2(
                     "separate-auto-merge-authority", "review-on-unverified-authority"),
         authority_review_due=recorded_date, fail_closed_mode="REVIEW",
     )
+
+def preflight_executor_fixture(
+    candidates: tuple[ProductContract, ...],
+    *,
+    current_policy: ExecutorPolicyProjection | None,
+    independently_held_policy: ExecutorPolicyProjection | None,
+    request: CapabilityConsumptionRequest,
+    held_review: HeldFixtureReview | None,
+    now: datetime,
+) -> FixtureSelection:
+    """Require matching reviewed fixture scope, then reuse the exact stock gate path.
+
+    The supplied held view must come from separately verified source evidence.
+    This comparison does not authenticate the source bytes, decide a Company
+    grant or validate all of executor-policy v2. It cannot dispatch the fixture.
+    """
+    from .product_capability_consumption import CapabilityConsumptionRequest
+    from .reference_fixture_selection import FixtureSelection, FixtureSelectionState, select_reference_fixture
+
+    if (
+        type(current_policy) is not ExecutorPolicyProjection
+        or type(independently_held_policy) is not ExecutorPolicyProjection
+        or current_policy != independently_held_policy
+        or current_policy.fail_closed_mode != "REVIEW"
+        or current_policy.exception_refs != ()
+        or type(current_policy.scope) is not ExecutorFixtureScope
+        or current_policy.scope.environment != "reference-python-local-fixture"
+        or type(request) is not CapabilityConsumptionRequest
+        or current_policy.scope.organization != request.organization
+        or current_policy.scope.operation_name != request.operation_name
+    ):
+        return FixtureSelection(FixtureSelectionState.HOLD)
+    return select_reference_fixture(candidates, request=request, held=held_review, now=now)

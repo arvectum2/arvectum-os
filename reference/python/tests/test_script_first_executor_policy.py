@@ -6,10 +6,13 @@ import unittest
 
 from arvectum_os_ref.executor_policy_reference import (
     ExecutorFixtureScope, ExecutorPolicyProjectionError, ExecutorPolicySource,
-    project_executor_policy_v2,
+    preflight_executor_fixture, project_executor_policy_v2,
 )
+from arvectum_os_ref.governed_execution import GovernedGateKind
 from arvectum_os_ref.identity import Identity
+from arvectum_os_ref.reference_fixture_selection import FixtureSelectionState
 from arvectum_os_ref.security import OrganizationScope
+from test_script_first_fixture_selection import NOW, fixture_contract, held_fixture_review
 
 
 def policy_source_fixture():
@@ -86,3 +89,63 @@ class ExecutorPolicyProjectionTests(unittest.TestCase):
                 (raw if section is None else raw[section])[key] = value
                 with self.assertRaises(ExecutorPolicyProjectionError):
                     self.project(raw)
+
+class ExecutorFixturePreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.review = held_fixture_review()
+        self.candidate = fixture_contract()
+        self.scope = ExecutorFixtureScope(
+            organization=self.review.request.organization,
+            operation_name=self.review.request.operation_name,
+        )
+        # Independently produced typed views of the known fictional input;
+        # no signature, new grant or source retrieval is asserted by the test.
+        self.source = ExecutorPolicySource(revision="a" * 40, sha256="1" * 64)
+        self.current = project_executor_policy_v2(
+            policy_source_fixture(), source=self.source, scope=self.scope,
+        )
+        self.held_policy = project_executor_policy_v2(
+            policy_source_fixture(), source=self.source, scope=self.scope,
+        )
+
+    def preflight(self, **overrides):
+        data = dict(
+            current_policy=self.current, independently_held_policy=self.held_policy,
+            request=self.review.request, held_review=self.review, now=NOW,
+        )
+        data.update(overrides)
+        return preflight_executor_fixture((self.candidate,), **data)
+
+    def test_exact_policy_with_current_stock_gates_matches_without_permission_object(self):
+        result = self.preflight()
+        self.assertEqual(result.state, FixtureSelectionState.MATCHED)
+        self.assertEqual(result.contract_version, self.review.execution.product_contract)
+        self.assertFalse(hasattr(result, "permission"))
+
+    def test_denial_and_unknown_gate_remain_distinct(self):
+        deny = held_fixture_review(deny=GovernedGateKind.AUTHORIZATION)
+        conflict = replace(self.review, decisions=(self.review.decisions[0], deny.decisions[0]))
+        for review, expected in (
+            (deny, FixtureSelectionState.DENIED),
+            (None, FixtureSelectionState.HOLD),
+            (replace(self.review, decisions=()), FixtureSelectionState.HOLD),
+            (conflict, FixtureSelectionState.HOLD),
+        ):
+            with self.subTest(expected=expected):
+                out = self.preflight(held_review=review)
+                self.assertEqual(out.state, expected)
+                self.assertIsNone(out.contract_version)
+
+    def test_unknown_or_conflicting_policy_holds_even_with_stock_allow(self):
+        wrong_scope = replace(self.current, scope=replace(self.scope, operation_name="fictional.other"))
+        changed_same_source = replace(self.current, authority_review_due=date(2030, 1, 1))
+        exception = replace(self.current, exception_refs=("fictional-unknown-exception",))
+        for args in (
+            {"independently_held_policy": None},
+            {"current_policy": changed_same_source},
+            {"current_policy": wrong_scope, "independently_held_policy": wrong_scope},
+            {"current_policy": exception, "independently_held_policy": exception},
+            {"now": self.review.expires_at},
+        ):
+            with self.subTest(args=tuple(args)):
+                self.assertEqual(self.preflight(**args).state, FixtureSelectionState.HOLD)
