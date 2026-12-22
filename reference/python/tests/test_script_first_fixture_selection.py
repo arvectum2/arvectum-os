@@ -45,7 +45,7 @@ def fixture_contract():
     return replace(stock, record=record, operations=(op,))
 
 
-def held_fixture_review(*, deny=None, material_inputs=()):
+def held_fixture_review(*, deny=None, material_inputs=(), with_created=False):
     contract = fixture_contract()  # independent fixture builder, never passed a candidate
     actor = contract.record.creation_actor
     op, = contract.operations
@@ -98,10 +98,11 @@ def held_fixture_review(*, deny=None, material_inputs=()):
         )
         for gate in op.required_gates
     )
-    return HeldFixtureReview(
+    review = HeldFixtureReview(
         contract=contract, request=request, execution=awaiting, decisions=decisions,
         expires_at=START + timedelta(seconds=10),
     )
+    return (review, created) if with_created else review
 
 
 class ReferenceFixtureSelectionTests(unittest.TestCase):
