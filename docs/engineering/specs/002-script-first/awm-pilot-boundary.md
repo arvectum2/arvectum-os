@@ -50,3 +50,9 @@ SF-111 and SF-114 used the same one eligible fictional receipt, exact input dige
 | 3.15.3 optimized | 268708 | 266000 | 1/1 in both |
 
 These are observed fixture elapsed samples, not a performance improvement, quota saving, endpoint latency, historical baseline or target attainment for all tasks/sites. No provider token or cost telemetry or historical owner intervention dataset exists here; all remain unknown. The admitted product availability tests and SF-115 failure, duplicate and restart controls are separate evidence, not counted as additional eligible successful readbacks. Six unmapped product families, live integration and operational readiness remain outside this comparison.
+
+## Subsequent owner's bounded Dot → OS read task (GATE-12 remains HOLD)
+
+One explicit Dot-owner task may request only the **already recorded** masked result of one fixed hourly AWM homepage queue item. The source queue has its existing single claimant; a read is not a new acquisition, queue row, renderer call or second writer. The proposed neutral contract is `arvectum.os.dot-awm-receipt-read/1`: exact source queue request/binding, separately held receipt SHA and deterministic task/idempotency identity. Its closed acknowledgement is a recorded acquisition, not health at read time or execution authorization. Unknown, absent or uncertain source returns HOLD without replay. The existing WSF-05 read-only route and actual product transport are unchanged.
+
+Source fixture exercises the existing SQLite queue and a masked readback twice, with no second claimant or write. Actual Dot transport still requires an independently held admission and exact trusted local receipt reader; no arbitrary URLs, commands, network, mailbox, backup or live actions. A locally witnessed current immutable AWM mirror receipt is the intended first actual read, separately reviewed. No generic dispatcher or GATE-12 closure follows from this contract.
