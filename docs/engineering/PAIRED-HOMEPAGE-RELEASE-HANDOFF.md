@@ -17,3 +17,13 @@ From `reference/python`:
     PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_homepage_release_handoff.py -v
 
 The fixtures model ready, mixed, failed, restored, unknown, tampered and candidate states. They never execute remote operations. A current staged pair can be classified with read-only inventory without changing it. The digest of the handoff is a binding reference, not a signature or permission.
+
+## One source-bundle preparation command
+
+The source-only packager can reproduce a private review directory from one review JSON and the four explicit source artifacts. The destination must not already exist. It checks every component against the review before creating anything and writes non-executable, owner-only source files plus the manifest. It does not produce a deployment script, authorization ticket, runtime configuration or admission.
+
+From `reference/python` with isolated source copies:
+
+    python3 -B -m arvectum_os_ref.homepage_release_bundle --review /review/PAIR-REVIEW.json --previous-renderer /review/old-renderer.py --previous-reader /review/old-reader.py --candidate-renderer /review/new-renderer.py --candidate-reader /review/new-reader.py --output /review/new-source-bundle
+
+If the version pair is mismatched, the command rejects before writing. If a write fails, an incomplete review directory is not an accepted bundle and is not overwritten. The installed files, service ownership, real receipts and previous working configuration are not modified by this command. It is intentionally not the authorized runtime activator.
