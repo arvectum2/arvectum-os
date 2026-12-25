@@ -49,3 +49,26 @@ it("fails closed when source is missing rather than displaying green zeros",()=>
  expect(screen.getByText(/Статусы неизвестны/)).toBeTruthy();
  expect(screen.queryByRole("table")).toBeNull();
 });
+
+it("labels missing project action evidence separately from open work or a verified zero",()=>{
+ const data=sample();
+ data.items=data.items.filter(x=>x.project!=="Платформа"&&x.project!=="Публичная услуга");
+ data.counts={...data.counts,actions:3,queues:{...data.counts.queues,watch:0,read_only_reconciliation:0}};
+ const rows=buildTrafficRows(data);
+ expect(rows.find(r=>r.label==="Платформа")?.color).toBe("unknown");
+ expect(rows.find(r=>r.label==="Публичная услуга")?.color).toBe("critical");
+ render(<LanguageProvider initialLanguage="ru"><OwnerPortfolioTrafficLight data={data} state="ready" checked={null}/></LanguageProvider>);
+ fireEvent.click(screen.getByRole("button",{name:/Неизвестно/}));
+ expect(screen.getAllByRole("rowgroup")).toHaveLength(1);
+ expect(screen.getByText("В снимке нет сведений о действиях")).toBeTruthy();
+ fireEvent.click(screen.getByRole("button",{name:/нет сведений о шагах/}));
+ expect(screen.getByText(/Это не означает, что задач нет/)).toBeTruthy();
+});
+it("renders malformed snapshot dates as unknown rather than a rollover or render failure",()=>{
+ const data={...sample(),as_of:"2026-02-31"};
+ render(<LanguageProvider initialLanguage="en"><OwnerPortfolioTrafficLight data={data} state="ready" checked={null}/></LanguageProvider>);
+ expect(screen.getByText("Snapshot date unknown")).toBeTruthy();
+ expect(screen.getByText("Age unknown")).toBeTruthy();
+ expect(screen.getByRole("table")).toBeTruthy();
+ expect(trafficAge("2026-11-20",new Date(NaN))).toBeNull();
+});
